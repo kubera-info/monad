@@ -18,13 +18,13 @@ namespace Monad::System
     /// If the mutex already exists or access is denied,
     /// the instance is treated as non-unique.
     /// </summary>
-    SmartHandleAmIUnique::SmartHandleAmIUnique() noexcept : SmartHandle(
-                                                                CreateMutexEx(
-                                                                    nullptr,                                           // default security
-                                                                    (L"Info.Kubera.App." + Globals::g_whoAmI).c_str(), // unique global mutex name
-                                                                    0,                                                 // no special flags
-                                                                    0                                                  // default access
-                                                                    ))
+    SmartHandleAmIUnique::SmartHandleAmIUnique(LPCWSTR name) noexcept : SmartHandle(
+                                                                            CreateMutexEx(
+                                                                                nullptr, // default security
+                                                                                name,    // unique global mutex name
+                                                                                0,       // no special flags
+                                                                                0        // default access
+                                                                                ))
     {
         // If the mutex already exists or cannot be accessed,
         // this means another instance is already running.

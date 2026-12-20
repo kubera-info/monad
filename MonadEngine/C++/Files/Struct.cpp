@@ -113,7 +113,7 @@ namespace Monad
             wchar_t const* excName = nullptr;
             if (size() <= sizeof FileMeta)
                 excName = L"FS FileTruncated";
-            else if (!between(
+            else if (!Between(
                          MND_MAKE_FOURCC(FLAG_NONE),
                          MND_MAKE_FOURCC(FLAG_COMPRESSED),
                          GetHeader().m_type))

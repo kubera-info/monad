@@ -48,12 +48,14 @@
     <TargetName>$(ProjectName)</TargetName>
     <PostBuildEventUseInBuild>true</PostBuildEventUseInBuild>
     <IncludePath>$(SolutionDir)libs;$(IncludePath)</IncludePath>
+    <SourcePath>C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\VS\src;C:\Program Files (x86)\Windows Kits\10\Source\10.0.26100.0\ucrt</SourcePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <LinkIncremental>false</LinkIncremental>
     <OutDir>..\..\Bin\</OutDir>
     <PostBuildEventUseInBuild>true</PostBuildEventUseInBuild>
     <IncludePath>$(SolutionDir)libs;$(IncludePath)</IncludePath>
+    <SourcePath>C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\VS\src;C:\Program Files (x86)\Windows Kits\10\Source\10.0.26100.0\ucrt</SourcePath>
   </PropertyGroup>
   <PropertyGroup Label="Vcpkg">
     <VcpkgEnableManifest>true</VcpkgEnableManifest>
@@ -153,7 +155,8 @@
       <ProgramDatabaseFile>$(ProjectDir)..\pdb\$(Configuration)\$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
     <PostBuildEvent>
-      <Command>signtool.exe sign /n "Open Source Developer Wlodzimierz O. Kubera" /tr http://time.certum.pl /td SHA256 /fd SHA256  "$(TargetPath)"</Command>
+      <Command>
+      </Command>
     </PostBuildEvent>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>

@@ -16,8 +16,6 @@ namespace Monad::Renderer
     /// Base class for all renderable monads.
     ///
     /// A monad represents a renderable object that may form a hierarchy
-    /// (parent–child relationships). Monads cannot be copied or moved;
-    /// they must be handled through pointers.
     /// </summary>
     struct First
     {

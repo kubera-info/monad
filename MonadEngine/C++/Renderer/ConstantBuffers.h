@@ -94,11 +94,33 @@ namespace Monad::Renderer::CB
             bool IsFinished() const noexcept;
             bool IsFragmentedSwap() const noexcept;
 
+            Count() noexcept : m_groupOffset(0u),
+                               m_count(0u),
+                               m_currentOnHeap(0u),
+                               m_currentOnTopHeap(0u),
+                               m_counterOfUsages(0u)
+            {
+            }
+
+            Count(uint32_t groupOffset,
+                  uint32_t count)
+                : m_groupOffset(groupOffset),
+                  m_count(count),
+                  m_currentOnHeap(0u),
+                  m_currentOnTopHeap(0u),
+                  m_counterOfUsages(0u)
+            {
+                if (m_count)
+                    m_currentOnTopHeap = m_count - 1u;
+                else
+                    THROW_EXC(Exceptions::ThreeDFailed, E_FAIL, L"CBTypeCtrl: Count must be greater than zero");
+            }
+
             uint32_t
                 m_groupOffset,
                 m_count,
                 m_currentOnHeap = 0u,
-                m_currentOnTopHeap = m_count - 1u,
+                m_currentOnTopHeap = 0u,
                 m_counterOfUsages = 0u;
         } m_resCounter;
         uint32_t m_size256;

@@ -41,7 +41,7 @@ namespace Monad::Kernel
     /// <returns>True if value ∈ [minimum, maximum].</returns>
     template <typename N>
         requires(std::is_integral_v<N> || std::is_floating_point_v<N>)
-    inline bool between(
+    inline bool Between(
         N const minimum,
         N const maximum,
         N const value) noexcept

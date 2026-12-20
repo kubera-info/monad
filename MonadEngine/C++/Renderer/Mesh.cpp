@@ -16,6 +16,7 @@
 #include "Core/DXSampleHelper.h"
 #include "Stateless.h"
 #include "Repository/Repo.h"
+#include <cstring>
 
 namespace Monad
 {
@@ -84,15 +85,15 @@ namespace Monad
                 // Copy data to the intermediate upload heap and then schedule a copy
                 // from the upload heap to the vertex buffer.
                 D3D12_SUBRESOURCE_DATA const vertexData{
-                    meshDef.c_vertices.data(),
-                    static_cast<LONG_PTR>(meshDef.c_vertices.size()),
+                    meshDef.m_vertices.data(),
+                    static_cast<LONG_PTR>(meshDef.m_vertices.size()),
                     0 // RowPitch is not used for 1D buffers
                 };
                 // Copy data to the intermediate upload heap and then schedule a copy
                 // from the upload heap to the index buffer.
                 D3D12_SUBRESOURCE_DATA const indexData{
-                    meshDef.c_indices.data(),
-                    static_cast<LONG_PTR>(meshDef.c_indices.size()),
+                    meshDef.m_indices.data(),
+                    static_cast<LONG_PTR>(meshDef.m_indices.size()),
                     0 // RowPitch is not used for 1D buffers
                 };
 
@@ -125,14 +126,14 @@ namespace Monad
                 m_vertexBufferView =
                     {
                         m_vertexBuffer->GetGPUVirtualAddress(),
-                        static_cast<uint32_t>(meshDef.c_vertices.size()),
-                        meshDef.c_vertexSize};
+                        static_cast<uint32_t>(meshDef.m_vertices.size()),
+                        meshDef.m_vertexSize};
                 // Describe the index buffer view.
                 m_indexBufferView =
                     {
                         m_indexBuffer->GetGPUVirtualAddress(),
-                        static_cast<uint32_t>(meshDef.c_indices.size()),
-                        sizeof(uint16_t) == meshDef.c_indexSize
+                        static_cast<uint32_t>(meshDef.m_indices.size()),
+                        sizeof(uint16_t) == meshDef.m_indexSize
                             ? DXGI_FORMAT_R16_UINT
                             : DXGI_FORMAT_R32_UINT};
             }
@@ -141,7 +142,7 @@ namespace Monad
                 MeshHelper const& meshDef,
                 GraphicsCommandList1& graphicsCommandList)
             {
-                auto const vertexDesc = CD3DX12_RESOURCE_DESC::Buffer(meshDef.c_vertices.size());
+                auto const vertexDesc = CD3DX12_RESOURCE_DESC::Buffer(meshDef.m_vertices.size());
                 // Create the vertex buffer.
                 THROW_EXC_D3D(g_dxSample->m_device->CreateCommittedResource(
                                   &HEAP_TYPE_DEFAULT,
@@ -163,7 +164,7 @@ namespace Monad
                 NAME_D3D12_OBJECT(m_vertexBuffer);
                 NAME_D3D12_OBJECT(m_vertexBufferUploadHeap);
 
-                auto const indexDesc = CD3DX12_RESOURCE_DESC::Buffer(meshDef.c_indices.size());
+                auto const indexDesc = CD3DX12_RESOURCE_DESC::Buffer(meshDef.m_indices.size());
                 THROW_EXC_D3D(g_dxSample->m_device->CreateCommittedResource(
                                   &HEAP_TYPE_DEFAULT,
                                   D3D12_HEAP_FLAG_NONE,
@@ -237,20 +238,40 @@ namespace Monad
 
 #pragma region Mesh::MeshHelper
         Mesh::MeshHelper::MeshHelper(
-            SpanConstBytes const& file) noexcept : c_indexSize{
-                                                       reinterpret_cast<uint32_t const*>(file.data())[/*2*/ 1] <= D3D12_16BIT_INDEX_STRIP_CUT_VALUE
-                                                           ? sizeof uint16_t
-                                                           : sizeof uint32_t},
-                                                   c_vertexSize{*reinterpret_cast<uint32_t const*>(file.data())},
-                                                   c_indices{&file[HEADER_SIZE], reinterpret_cast<uint32_t const*>(file.data())[/*2*/ 1] * c_indexSize},
-                                                   c_vertices{&file[HEADER_SIZE + reinterpret_cast<uint32_t const*>(file.data())[/*2*/ 1] * c_indexSize], file.size() - HEADER_SIZE - c_indices.size()}
+            SpanConstBytes const& file)
         {
-            //  | uint32_t Size of vertex | uint32_t Count of indices | uint8_t* Indices | uint8_t* MeshBuilder |
+            THROW_EXC_IFFALSE(Exceptions::ThreeDFailed, file.size() >= HEADER_SIZE, L"Mesh file header is truncated");
+
+            uint32_t vertexSize = 0, numberOfIndices = 0;
+            std::memcpy(&vertexSize, file.data(), sizeof(vertexSize));
+            std::memcpy(&numberOfIndices, file.data() + sizeof(vertexSize), sizeof(numberOfIndices));
+
+            THROW_EXC_IFFALSE(Exceptions::ThreeDFailed, vertexSize > 0, L"Vertex Size error");
+            THROW_EXC_IFFALSE(Exceptions::ThreeDFailed, numberOfIndices > 0, L"Index Size error");
+
+            m_indexSize = numberOfIndices <= D3D12_16BIT_INDEX_STRIP_CUT_VALUE
+                              ? sizeof(uint16_t)
+                              : sizeof(uint32_t);
+            m_vertexSize = vertexSize;
+
+            size_t const payloadSize = file.size() - HEADER_SIZE;
+            THROW_EXC_IFFALSE(
+                Exceptions::ThreeDFailed,
+                numberOfIndices <= payloadSize / m_indexSize,
+                L"Mesh index data is truncated");
+
+            size_t const indicesSize = static_cast<size_t>(numberOfIndices) * m_indexSize;
+            size_t const verticesSize = payloadSize - indicesSize;
+            THROW_EXC_IFFALSE(Exceptions::ThreeDFailed, verticesSize > 0, L"Mesh vertex data is missing");
+            THROW_EXC_IFFALSE(Exceptions::ThreeDFailed, verticesSize % m_vertexSize == 0, L"Mesh vertex data is truncated");
+
+            m_indices = file.subspan(HEADER_SIZE, indicesSize);
+            m_vertices = file.subspan(HEADER_SIZE + indicesSize, verticesSize);
         }
 
         inline uint32_t Mesh::MeshHelper::GetIndexCount() const noexcept
         {
-            return static_cast<uint32_t>(c_indices.size()) / c_indexSize;
+            return static_cast<uint32_t>(m_indices.size()) / m_indexSize;
         }
 #pragma endregion
     } // namespace Renderer

@@ -37,6 +37,7 @@ namespace Monad
                 inline ArrayTexelsConverter(
                     ArrayColors& paletteContainer) noexcept
                 {
+                    static_assert(size() == paletteContainer.size());
                     for (size_t x = 0; x < size(); ++x)
                     {
                         operator[](x) =

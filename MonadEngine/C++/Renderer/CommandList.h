@@ -33,7 +33,7 @@ namespace Monad::Renderer
         {
             ScopedBarrier(
                 GraphicsCommandList1& commandList,
-                InitializerListResourceBarrier resourceBarriers) noexcept;
+                InitializerListResourceBarrier resourceBarriers);
             ScopedBarrier(ScopedBarrier&&) = default;
             ScopedBarrier& operator=(ScopedBarrier&&) = default;
             ~ScopedBarrier();

@@ -4,9 +4,10 @@
 
 // Me
 #include "stdafx.h"
+#include "ThreadPool.h"
 
 // Monad
-#include "ThreadPool.h"
+#include "Kernel/Templates.h"
 
 namespace Monad
 {
@@ -67,6 +68,11 @@ namespace Monad
             std::wstring_view const name,
             size_t workersCount)
         {
+            if (!Kernel::Between(1ull, 1024ull, workersCount))
+                THROW_EXC(
+                    Exceptions::OutOfRange,
+                    HRESULT_FROM_WIN32(ERROR_INVALID_PARAMETER),
+                    L"ThreadPool workers count must be in range [1, 1024]");
             m_threadPool.reserve(workersCount);
 
             for (size_t i = 0; i < workersCount; ++i)

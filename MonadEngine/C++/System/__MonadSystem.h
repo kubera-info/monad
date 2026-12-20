@@ -30,10 +30,10 @@ namespace Monad::System
         /// Releases the underlying handle (if any).
         /// </summary>
         virtual ~SmartHandleGeneric() = default;
-        SmartHandleGeneric(SmartHandleGeneric const&) = delete;
-        SmartHandleGeneric& operator=(SmartHandleGeneric const&) = delete;
-        SmartHandleGeneric(SmartHandleGeneric&&) noexcept;
-        SmartHandleGeneric& operator=(SmartHandleGeneric&&) noexcept;
+        SmartHandleGeneric(SmartHandleGeneric const& source);
+        SmartHandleGeneric& operator=(SmartHandleGeneric const& source);
+        SmartHandleGeneric(SmartHandleGeneric&& source) noexcept;
+        SmartHandleGeneric& operator=(SmartHandleGeneric&& source) noexcept;
 
         /// <summary>
         /// Implicit conversion to raw HANDLE.
@@ -61,6 +61,8 @@ namespace Monad::System
         HANDLE Detach() noexcept;
 
     protected:
+        void Duplicate(SmartHandleGeneric const& source);
+
         /// <summary>
         /// Stored Windows handle.
         /// </summary>
@@ -70,7 +72,7 @@ namespace Monad::System
     struct SmartHandle : SmartHandleGeneric
     {
         using SmartHandleGeneric::SmartHandleGeneric;
-        ~SmartHandle();
+        ~SmartHandle() override;
         void Close() noexcept override;
     };
 } // namespace Monad::System

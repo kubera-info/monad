@@ -55,11 +55,7 @@ namespace Monad::Tools
         {
             string utf8Buffer;
 
-            // Defensive check:
-            // nullptr on the left prevents accidental assignment
-            assert(unicodeString);
-            __assume(nullptr != unicodeString);
-            if (0 < length)
+            if (0 < length && nullptr != unicodeString)
             {
                 utf8Buffer.resize(
                     WideCharToMultiByte(
@@ -247,7 +243,7 @@ wostream& operator<<(wostream& stream, SYSTEMTIME const systemTime)
            << setw(2) << setfill(L'0') << systemTime.wMonth
            << setw(0) << L'-'
            << setw(2) << systemTime.wDay
-           << setw(0) << L'_'
+           << setw(0) << L'#'
            << setw(2) << systemTime.wHour
            << setw(0) << L'.'
            << setw(2) << systemTime.wMinute

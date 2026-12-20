@@ -17,9 +17,9 @@ namespace Monad::I18N
     {
         inline std::wstring GetCPPLocale(std::wstring pToken) noexcept
         {
-            for (size_t idx = 0; pToken.size() > idx; ++idx)
-                if (L'-' == pToken[idx])
-                    pToken[idx] = L'_';
+            for (auto& ch : pToken)
+                if (L'-' == ch)
+                    ch = L'_';
             return pToken;
         }
 

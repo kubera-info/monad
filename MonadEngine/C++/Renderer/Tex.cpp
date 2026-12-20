@@ -150,23 +150,25 @@ namespace Monad
             };
 
             std::vector<D3D12_SUBRESOURCE_DATA> subresources;
-            PrepareUpload(
+            hr = PrepareUpload(
                 g_dxSample->m_device.Get(),
                 image->GetImages(),
                 image->GetImageCount(),
                 image->GetMetadata(),
                 subresources);
+            THROW_EXC_D3D(hr, L"Prepare Upload");
 
             CD3DX12_HEAP_PROPERTIES heapProps(D3D12_HEAP_TYPE_DEFAULT);
-            CD3DX12_RESOURCE_DESC resDesc(textureDesc);
 
             hr = g_dxSample->m_device->CreateCommittedResource(
                 &heapProps,
                 D3D12_HEAP_FLAG_NONE,
-                &resDesc,
+                &textureDesc,
                 D3D12_RESOURCE_STATE_COPY_DEST,
                 nullptr,
                 IID_PPV_ARGS(&m_resource));
+            THROW_EXC_D3D(hr, L"Tex Create Resource");
+
             auto const uploadBufferSize = GetRequiredIntermediateSize(
                 m_resource.Get(),
                 0,
@@ -190,6 +192,7 @@ namespace Monad
                 0,
                 static_cast<uint32_t>(metadata.mipLevels),
                 &subresources[0]);
+
             stateless.m_commandList.Transition({{m_resource,
                                                  D3D12_RESOURCE_STATE_COPY_DEST,
                                                  D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE}});

@@ -32,11 +32,14 @@ namespace Monad::Renderer
             uint32_t count) : m_resCounter{
                                   g_groupOffset,
                                   count},
-                              m_size256{(length + (D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT - 1)) & ~(D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT - 1)},
+                              m_size256{},
                               m_heapStart{
                                   m_resCounter.m_currentOnHeap + m_resCounter.m_groupOffset},
                               m_pCbvDataBegin()
         {
+            THROW_EXC_IFFALSE(Exceptions::ThreeDFailed, count > 0 && length > 0, L"CBTypeCtrl: Count and length must be greater than zero");
+            THROW_EXC_IFFALSE(Exceptions::ThreeDFailed, length <= 16 * D3D12_REQ_CONSTANT_BUFFER_ELEMENT_COUNT, L"CBTypeCtrl: Length must be less or equal than D3D12_REQ_CONSTANT_BUFFER_ELEMENT_COUNT");
+            m_size256 = (length + (D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT - 1)) & ~(D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT - 1);
             Register();
             g_groupOffset += count;
         }

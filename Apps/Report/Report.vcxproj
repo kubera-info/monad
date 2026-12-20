@@ -83,6 +83,7 @@
     <OutDir>$(Configuration)\</OutDir>
     <TargetExt>.exe</TargetExt>
     <IncludePath>$(IncludePath)</IncludePath>
+    <SourcePath>C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\VS\src;C:\Program Files (x86)\Windows Kits\10\Source\10.0.26100.0\ucrt</SourcePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">
     <TargetExt>.exe</TargetExt>
@@ -96,6 +97,7 @@
     <TargetExt>.exe</TargetExt>
     <PreBuildEventUseInBuild>true</PreBuildEventUseInBuild>
     <IncludePath>$(IncludePath)</IncludePath>
+    <SourcePath>C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\VS\src;C:\Program Files (x86)\Windows Kits\10\Source\10.0.26100.0\ucrt</SourcePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">
     <TargetExt>.exe</TargetExt>
@@ -182,7 +184,7 @@
       <AdditionalIncludeDirectories>$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <PostBuildEvent>
-      <Command>PwSh.exe "$(SolutionDir)MonadEngine\bin\End.ps1" 2 "$(ProjectName)" &amp; signtool.exe sign /n "Open Source Developer Wlodzimierz O. Kubera" /tr http://time.certum.pl /td SHA256 /fd SHA256 "$(TargetPath)" &amp; PwSh CopyReport.ps1 $(Platform) $(Configuration) &amp; PwSh "$(SolutionDir)MonadEngine\bin\End.ps1" 2 "$(TargetPath)" Book</Command>
+      <Command>PwSh.exe "$(SolutionDir)MonadEngine\bin\End.ps1" 2 "$(ProjectName)"</Command>
     </PostBuildEvent>
     <PreBuildEvent>
       <Command>
@@ -238,7 +240,7 @@
       <AdditionalIncludeDirectories>$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <PostBuildEvent>
-      <Command>PwSh.exe "$(SolutionDir)MonadEngine\bin\End.ps1" 2 "$(ProjectName)" &amp; signtool.exe sign /n "Open Source Developer Wlodzimierz O. Kubera" /tr http://time.certum.pl /td SHA256 /fd SHA256 "$(TargetPath)" &amp; PwSh CopyReport.ps1 $(Platform) $(Configuration) &amp; PwSh "$(SolutionDir)MonadEngine\bin\End.ps1" 2 "$(TargetPath)" Book</Command>
+      <Command>PwSh.exe "$(SolutionDir)MonadEngine\bin\End.ps1" 2 "$(ProjectName)"</Command>
     </PostBuildEvent>
     <PreBuildEvent>
       <Command>

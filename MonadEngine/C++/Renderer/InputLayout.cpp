@@ -66,8 +66,10 @@ namespace Monad::Renderer::InputLayout
         MapInputLayouts const& source)
     {
         size_t const oldSize = size();
-        insert(source.cbegin(), source.cend());
-        THROW_EXC_IFFALSE(Exceptions::ClassAlreadyExists, oldSize + source.size() == size(), L"3D Failed to merge input layout maps");
+        MapInputLayouts tmp(*this);
+        tmp.insert(source.cbegin(), source.cend());
+        THROW_EXC_IFFALSE(Exceptions::ClassAlreadyExists, oldSize + source.size() == tmp.size(), L"3D Failed to merge input layout maps");
+        *this = std::move(tmp);
         return *this;
     }
 

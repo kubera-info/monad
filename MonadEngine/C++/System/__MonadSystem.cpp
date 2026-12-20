@@ -6,6 +6,9 @@
 #include "stdafx.h"
 #include "__MonadSystem.h"
 
+// STL
+#include <stdexcept>
+
 namespace Monad::System
 {
     /// <summary>
@@ -16,17 +19,41 @@ namespace Monad::System
         HANDLE handle) noexcept : m_handle(handle)
     {}
 
-    SmartHandleGeneric::SmartHandleGeneric(SmartHandleGeneric&& Source) noexcept : m_handle(Source.m_handle)
+    SmartHandleGeneric::SmartHandleGeneric(SmartHandleGeneric&& source) noexcept : SmartHandleGeneric(source.Detach())
+    {}
+
+    SmartHandleGeneric& SmartHandleGeneric::operator=(SmartHandleGeneric&& source) noexcept
     {
-        Source.m_handle = nullptr;
+        if (source != this)
+        {
+            Close();
+            m_handle = source.Detach();
+        }
+        return *this;
     }
 
-    SmartHandleGeneric& SmartHandleGeneric::operator=(SmartHandleGeneric&& Source) noexcept
+    void SmartHandleGeneric::Duplicate(SmartHandleGeneric const& source)
     {
-        if (this != &Source)
+        if (source)
         {
-            m_handle = Source.m_handle;
-            Source.m_handle = nullptr;
+            if (FALSE == DuplicateHandle(GetCurrentProcess(), source.m_handle,
+                                         GetCurrentProcess(), &m_handle,
+                                         0, FALSE, DUPLICATE_SAME_ACCESS))
+                throw std::runtime_error("Cannot duplicate handle");
+        }
+    }
+
+    SmartHandleGeneric::SmartHandleGeneric(SmartHandleGeneric const& source) : m_handle(nullptr)
+    {
+        Duplicate(source);
+    }
+
+    SmartHandleGeneric& SmartHandleGeneric::operator=(SmartHandleGeneric const& source)
+    {
+        if (&source != this)
+        {
+            Close();
+            Duplicate(source);
         }
         return *this;
     }
@@ -59,6 +86,6 @@ namespace Monad::System
             if (FALSE == CloseHandle(m_handle))
                 OutputDebugStringW(
                     L"CloseHandle() failed");
+        m_handle = nullptr;
     }
-
 } // namespace Monad::System

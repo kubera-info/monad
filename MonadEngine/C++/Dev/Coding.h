@@ -36,10 +36,10 @@ namespace Monad::Dev
         {
             if (!s_profileOnce.test_and_set()) [[unlikely]]
                 assert(
-                    '_' == ch || Kernel::between<size_t>('a', 'z', ch) || Kernel::between<size_t>('A', 'Z', ch));
+                    '_' == ch || Kernel::Between<size_t>('a', 'z', ch) || Kernel::Between<size_t>('A', 'Z', ch));
             else [[likely]]
                 assert(
-                    '_' == ch || Kernel::between<size_t>('0', '9', ch) || Kernel::between<size_t>('a', 'z', ch) || Kernel::between<size_t>('A', 'Z', ch));
+                    '_' == ch || Kernel::Between<size_t>('0', '9', ch) || Kernel::Between<size_t>('a', 'z', ch) || Kernel::Between<size_t>('A', 'Z', ch));
             if ('_' == ch)
                 capitalizeNext = true;
             else if (capitalizeNext)

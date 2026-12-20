@@ -160,10 +160,6 @@ namespace Monad
                         System::SmartHandle event(CreateEvent(NULL, TRUE, FALSE, g_childEvent));
 
                         OutputDebugStringA(("\n" + xmlFileImage + "\n").c_str());
-                        OutputDebugStringW(L"\n");
-                        OutputDebugStringW((L"\n" + pathToReportXML.wstring() + L"\n").c_str());
-                        OutputDebugStringW(L"\n");
-                        // Calls the report.exe tool. It can send bug descritpion to the web server.
                         ExecuteApp(
                             GetFolderBin() / L"Report.exe"sv,
                             {{FILENAME_REPORT,

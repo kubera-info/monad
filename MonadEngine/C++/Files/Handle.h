@@ -46,7 +46,6 @@ namespace Monad::Files
         virtual void OnFindError(
             [[maybe_unused]] std::filesystem::path const& selectedFolder);
 
-
     private:
         Kernel::VectorPath m_searchFolders;
     };

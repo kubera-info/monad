@@ -55,14 +55,5 @@ namespace Monad::Renderer
                           fenceValue),
                       L"Command Queue Signal");
         m_commandList.WaitForCompletionEvent(fenceValue);
-
-        // Wait until the fence has been processed.
-        if (m_commandList.m_fence->GetCompletedValue() < fenceValue)
-        {
-            THROW_EXC_D3D(g_dxSample->m_commandQueue->Wait(
-                              m_commandList.m_fence.Get(),
-                              fenceValue),
-                          L"Command Queue Wait");
-        }
     }
 } // namespace Monad::Renderer

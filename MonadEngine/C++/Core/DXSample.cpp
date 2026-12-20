@@ -529,6 +529,7 @@ void DXSample::LoadPipeline()
     ComPtr<IDXGIAdapter1> hardwareAdapter;
     Monad::Globals::g_adapterDesc = Monad::Renderer::GetHardwareAdapter(m_dxgiFactory.Get(), &hardwareAdapter, true);
 
+    THROW_EXC_IFNULL(CapsFailed, hardwareAdapter.Get(), L"Hardware Adapter not found");
     THROW_EXC_IFFAILED(CapsFailed, D3D12CreateDevice(hardwareAdapter.Get(), D3D_FEATURE_LEVEL_12_0, IID_PPV_ARGS(&m_device)),
                        L"3D Create D3D12 Device");
     NAME_D3D12_OBJECT(m_device);

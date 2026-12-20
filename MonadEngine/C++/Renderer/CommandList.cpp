@@ -37,8 +37,8 @@ namespace Monad::Renderer
 
     GraphicsCommandList1::ScopedBarrier::ScopedBarrier(
         GraphicsCommandList1& commandList,
-        InitializerListResourceBarrier resourceBarriers) noexcept : m_commandList(commandList),
-                                                                    m_resourceBarriers(resourceBarriers)
+        InitializerListResourceBarrier resourceBarriers) : m_commandList(commandList),
+                                                           m_resourceBarriers(resourceBarriers)
     {}
 
     GraphicsCommandList1::ScopedBarrier::~ScopedBarrier()
@@ -88,10 +88,13 @@ namespace Monad::Renderer
                           value,
                           c_fenceEvent),
                       L"Set Event On Completion");
-        WaitForSingleObjectEx(
+        if (WAIT_FAILED == WaitForSingleObjectEx(
             c_fenceEvent,
             INFINITE,
-            FALSE);
+            FALSE))
+        {
+            THROW_EXC_GETLASTERROR(Exceptions::ThreeDFailed, L"Wait For Single Object Ex");
+        }
     }
 
     void GraphicsCommandList1::SetMe(

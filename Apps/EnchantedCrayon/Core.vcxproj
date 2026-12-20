@@ -120,7 +120,7 @@
     <EnableExperimentalCppCoreCheck>true</EnableExperimentalCppCoreCheck>
     <IncludePath>$(VC_IncludePath);$(SolutionDir)MonadEngine\C++;$(WindowsSDK_IncludePath);$(SolutionDIr)libs</IncludePath>
     <TargetName>$(ProjectName)</TargetName>
-    <SourcePath>$(VC_SourcePath);$(SolutionDir)MonadEngine\C++</SourcePath>
+    <SourcePath>C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\VS\src;C:\Program Files (x86)\Windows Kits\10\Source\10.0.26100.0\ucrt</SourcePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">
     <PostBuildEventUseInBuild>true</PostBuildEventUseInBuild>
@@ -144,7 +144,7 @@
     <IncludePath>$(VC_IncludePath);$(SolutionDir)MonadEngine\C++;$(WindowsSDK_IncludePath);$(SolutionDIr)libs</IncludePath>
     <EnableMicrosoftCodeAnalysis>false</EnableMicrosoftCodeAnalysis>
     <TargetName>$(ProjectName)</TargetName>
-    <SourcePath>$(VC_SourcePath);$(SolutionDir)MonadEngine\C++</SourcePath>
+    <SourcePath>C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\VS\src;C:\Program Files (x86)\Windows Kits\10\Source\10.0.26100.0\ucrt</SourcePath>
     <TargetExt>.dll</TargetExt>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">
@@ -469,7 +469,7 @@
       <ModuleDefinitionFile>Core.def</ModuleDefinitionFile>
     </Link>
     <PostBuildEvent>
-      <Command>PwSh.exe "$(SolutionDir)MonadEngine\bin\End.ps1" 2 "$(ProjectName)" &amp; signtool.exe sign /n "Open Source Developer Wlodzimierz O. Kubera" /tr http://time.certum.pl /td SHA256 /fd SHA256  "$(TargetPath)"</Command>
+      <Command>PwSh.exe "$(SolutionDir)MonadEngine\bin\End.ps1" 2 "$(ProjectName)"</Command>
     </PostBuildEvent>
     <Manifest>
       <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>
@@ -571,7 +571,7 @@
       <ModuleDefinitionFile>Core.def</ModuleDefinitionFile>
     </Link>
     <PostBuildEvent>
-      <Command>PwSh.exe "$(SolutionDir)MonadEngine\bin\End.ps1" 2 "$(ProjectName)" &amp; signtool.exe sign /n "Open Source Developer Wlodzimierz O. Kubera" /tr http://time.certum.pl /td SHA256 /fd SHA256  "$(TargetPath)"</Command>
+      <Command>PwSh.exe "$(SolutionDir)MonadEngine\bin\End.ps1" 2 "$(ProjectName)"</Command>
     </PostBuildEvent>
     <Manifest>
       <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>

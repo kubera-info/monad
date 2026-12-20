@@ -31,6 +31,6 @@ namespace Monad::System
         ///
         /// In the second case, the internal handle is released and set to nullptr.
         /// </summary>
-        SmartHandleAmIUnique() noexcept;
+        SmartHandleAmIUnique(LPCWSTR name) noexcept;
     };
 } // namespace Monad::System

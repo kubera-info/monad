@@ -222,7 +222,7 @@ namespace Monad::Renderer::InputLayout
         /// <summary>
         /// Returns a MeshHelper structure ready for GPU upload.
         /// </summary>
-        Mesh::MeshHelper GetSettings() const noexcept
+        Mesh::MeshHelper GetSettings() const
         {
             ValidateSize();
             return {m_indices, m_vertices};

@@ -11,10 +11,9 @@
     </ProjectConfiguration>
   </ItemGroup>
   <PropertyGroup Label="Globals">
-    <VCProjectVersion>17.0</VCProjectVersion>
-    <ProjectGuid>{F71F43FE-1F54-4DDE-9E08-39FB1D7102FD}</ProjectGuid>
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <ProjectGuid>{2E2EC97C-E733-D29D-7F83-AFC04A3B7359}</ProjectGuid>
     <Keyword>Win32Proj</Keyword>
-    <ProjectName>Post-Process</ProjectName>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
@@ -42,46 +41,30 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <NMakeOutput>
     </NMakeOutput>
-    <NMakePreprocessorDefinitions>
-    </NMakePreprocessorDefinitions>
+    <NMakePreprocessorDefinitions>NDEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeCleanCommandLine>nmake /NOLOGO clean</NMakeCleanCommandLine>
+    <NMakeBuildCommandLine>nmake all &amp; PwSh "$(SolutionDir)MonadEngine\bin\End.ps1"  2 "$(ProjectName)" Book &amp; PwSh "$(SolutionDir)\MonadEngine\bin\Say.ps1" "MsixBuild finieshed"</NMakeBuildCommandLine>
     <OutDir>$(ProjectDir)</OutDir>
     <IntDir>$(ProjectDir)</IntDir>
-    <SourcePath>$(ProjectDir)</SourcePath>
-    <ReferencePath>$(VC_ReferencesPath_x64);c:\Program Files (x86)\Post-Process\</ReferencePath>
-    <NMakeBuildCommandLine>nmake clean &amp; nmake all &amp; PwSh "$(SolutionDir)MonadEngine\bin\End.ps1"  2 "$(ProjectName)" Book &amp; PwSh "$(SolutionDir)\MonadEngine\bin\Say.ps1" "Noarch finieshed"</NMakeBuildCommandLine>
-    <NMakeCleanCommandLine>nmake /NOLOGO clean</NMakeCleanCommandLine>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <NMakeOutput>
     </NMakeOutput>
-    <NMakePreprocessorDefinitions>
-    </NMakePreprocessorDefinitions>
+    <NMakePreprocessorDefinitions>_DEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeCleanCommandLine>nmake /NOLOGO clean</NMakeCleanCommandLine>
+    <NMakeBuildCommandLine>nmake all &amp; PwSh "$(SolutionDir)MonadEngine\bin\End.ps1"  2 "$(ProjectName)" Book &amp; PwSh "$(SolutionDir)\MonadEngine\bin\Say.ps1" "Noarch finieshed"</NMakeBuildCommandLine>
     <OutDir>$(ProjectDir)</OutDir>
     <IntDir>$(ProjectDir)</IntDir>
-    <SourcePath>$(ProjectDir)</SourcePath>
-    <ReferencePath>$(VC_ReferencesPath_x64);c:\Program Files (x86)\Post-Process\</ReferencePath>
-    <NMakeBuildCommandLine>nmake clean &amp; nmake all &amp; PwSh "$(SolutionDir)MonadEngine\bin\End.ps1"  2 "$(ProjectName)" Book &amp; PwSh "$(SolutionDir)\MonadEngine\bin\Say.ps1" "Noarch finieshed"</NMakeBuildCommandLine>
-    <NMakeCleanCommandLine>nmake /NOLOGO clean</NMakeCleanCommandLine>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <BuildLog>
-      <Path>"$(ProjectDir)"</Path>
-    </BuildLog>
+    <Manifest>
+      <EnableSegmentHeap>true</EnableSegmentHeap>
+    </Manifest>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <BuildLog>
-      <Path>CreatePost-Process.log</Path>
-    </BuildLog>
-  </ItemDefinitionGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <BuildLog>
-      <Path>"$(ProjectDir)"</Path>
-    </BuildLog>
-  </ItemDefinitionGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <BuildLog>
-      <Path>CreatePost-Process.log</Path>
-    </BuildLog>
+    <Manifest>
+      <EnableSegmentHeap>true</EnableSegmentHeap>
+    </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
     <None Include="Makefile" />

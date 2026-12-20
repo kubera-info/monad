@@ -59,11 +59,11 @@ namespace Monad::GUI
             [](XMFLOAT4 const& positionOfCenter) noexcept
             {
                 // Rectangular hit-test
-                return between(
+                return Between(
                            positionOfCenter.x - positionOfCenter.z,
                            positionOfCenter.x + positionOfCenter.z,
                            g_cursorPos.x) &&
-                       between(
+                       Between(
                            positionOfCenter.y - positionOfCenter.w,
                            positionOfCenter.y + positionOfCenter.w,
                            g_cursorPos.y);
@@ -75,11 +75,11 @@ namespace Monad::GUI
             [](XMFLOAT4 const& positionOfCenter) noexcept
             {
                 // Wider horizontal hit area for flag buttons
-                return between(
+                return Between(
                            positionOfCenter.x - positionOfCenter.z * 2.0f,
                            positionOfCenter.x + positionOfCenter.z * 2.0f,
                            g_cursorPos.x) &&
-                       between(
+                       Between(
                            positionOfCenter.y - positionOfCenter.w,
                            positionOfCenter.y + positionOfCenter.w,
                            g_cursorPos.y);

@@ -50,11 +50,6 @@ namespace Monad::Files
             DWORD dwCreationDisposition,
             DWORD dwFlagsAndAttributes);
         uint32_t FileSize() const;
-        SmartHandleFile() = delete;
-        SmartHandleFile(SmartHandleFile const&) = delete;
-        SmartHandleFile& operator=(SmartHandleFile const&) = delete;
-        SmartHandleFile(SmartHandleFile&&) = delete;
-        SmartHandleFile& operator=(SmartHandleFile&&) = delete;
 
         void Read(
             Kernel::VectorBytes& buffer,
@@ -68,13 +63,35 @@ namespace Monad::Files
             OptionalSize optionalSize = std::nullopt) const
         {
             // OnZipBomb(buffer); do not validate itself
-            if (FALSE == ::WriteFile(m_handle,
-                                     reinterpret_cast<uint8_t const*>(buffer.data()) + (optionalBegin ? *optionalBegin : 0ul),
-                                     static_cast<DWORD>(optionalSize ? *optionalSize : buffer.size() * sizeof(V::value_type)),
-                                     nullptr,
-                                     nullptr))
-                THROW_EXC_GETLASTERROR(Exceptions::InvalidClass, L"Write File")
+            uint32_t const begin = optionalBegin ? *optionalBegin : 0u;
+            size_t const availableSize =
+                buffer.size() * sizeof(typename V::value_type);
+            size_t const size = optionalSize
+                                    ? static_cast<size_t>(*optionalSize)
+                                    : availableSize;
+
+            if (begin > availableSize || size > availableSize - begin || size > 0xffffffffULL)
+                THROW_EXC(Exceptions::OutOfRange, HRESULT_FROM_WIN32(ERROR_NOT_ENOUGH_MEMORY), L"Write File")
+
+            DWORD bytesWritten = 0;
+            BOOL const written = ::WriteFile(
+                m_handle,
+                reinterpret_cast<uint8_t const*>(buffer.data()) + begin,
+                static_cast<DWORD>(size),
+                &bytesWritten,
+                nullptr);
+
+            if (FALSE == written || bytesWritten != static_cast<DWORD>(size))
+                THROW_EXC_GETLASTERROR(Exceptions::IOError, L"Write File")
         }
+
+        template <typename TWR>
+            requires std::is_standard_layout_v<TWR> && std::is_trivial_v<TWR>
+        void WriteType(TWR const& variable)
+        {
+            Write(std::span(reinterpret_cast<char const*>(&variable), sizeof(variable)));
+        }
+
         void SetFilePointerToBegin();
 
     private:

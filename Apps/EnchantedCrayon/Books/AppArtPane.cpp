@@ -142,11 +142,11 @@ namespace Monad
 
         bool ShaderTex2Pane::OnRegion() const noexcept
         {
-            return between(
+            return Between(
                        c_paneRect.x,
                        c_paneRect.z,
                        g_cursorPos.x) &&
-                   between(
+                   Between(
                        c_paneRect.y,
                        c_paneRect.w,
                        g_cursorPos.y);

@@ -61,6 +61,7 @@ net10.0
 /Apps/EXT2ext/Debug
 desktop.ini
 *.msix*
+*.zip
 /Apps/EnchantedCrayon/Setup/SetupBook/AppPackages
 
 # vcpkg generated files

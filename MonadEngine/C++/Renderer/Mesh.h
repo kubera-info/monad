@@ -32,17 +32,17 @@ namespace Monad::Renderer
             /// Constructs mesh data from a binary file.
             /// </summary>
             MeshHelper(
-                Kernel::SpanConstBytes const& file) noexcept;
+                Kernel::SpanConstBytes const& file);
 
             template <typename I>
             inline MeshHelper(
                 I const& indices,
-                Kernel::VectorBlock const& vertices) noexcept : c_indexSize{sizeof I::value_type},
-                                                                c_vertexSize{static_cast<uint32_t>(vertices.c_blockSize)},
-                                                                c_indices(
+                Kernel::VectorBlock const& vertices) noexcept : m_indexSize{sizeof I::value_type},
+                                                                m_vertexSize{static_cast<uint32_t>(vertices.c_blockSize)},
+                                                                m_indices(
                                                                     reinterpret_cast<uint8_t const*>(indices.data()),
                                                                     indices.size() * sizeof I::value_type),
-                                                                c_vertices(
+                                                                m_vertices(
                                                                     reinterpret_cast<uint8_t const*>(vertices.data()),
                                                                     vertices.size() * vertices.c_blockSize)
             {
@@ -57,12 +57,12 @@ namespace Monad::Renderer
             template <typename I, typename V>
             inline MeshHelper(
                 I const& indices,
-                V const& vertices) noexcept : c_indexSize{sizeof I::value_type},
-                                              c_vertexSize{sizeof V::value_type},
-                                              c_indices(
+                V const& vertices) noexcept : m_indexSize{sizeof I::value_type},
+                                              m_vertexSize{sizeof V::value_type},
+                                              m_indices(
                                                   reinterpret_cast<uint8_t const*>(indices.data()),
                                                   indices.size() * sizeof(I::value_type)),
-                                              c_vertices(
+                                              m_vertices(
                                                   reinterpret_cast<uint8_t const*>(vertices.data()),
                                                   vertices.size() * sizeof(V::value_type))
             {
@@ -79,8 +79,8 @@ namespace Monad::Renderer
         private:
             inline uint32_t GetIndexCount() const noexcept;
 
-            uint32_t const c_indexSize, c_vertexSize;
-            Kernel::SpanConstBytes const c_indices, c_vertices;
+            uint32_t m_indexSize, m_vertexSize;
+            Kernel::SpanConstBytes m_indices, m_vertices;
         };
 
         Mesh();

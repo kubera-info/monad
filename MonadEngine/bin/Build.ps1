@@ -2,30 +2,47 @@
 ### Copyright © Wlodzimierz O. Kubera. Licensed under the MIT License. ###
 ##########################################################################
 
-. (Join-Path $PSScriptRoot 'Say.ps1') 'Externals are refreshed'
-vcpkg x-update-baseline
-git submodule update --recursive --remote
+try 
+{
+	. (Join-Path $PSScriptRoot 'Say.ps1') 'Externals are refreshed'
+	vcpkg x-update-baseline
+	if (! $?) { throw "msbuild failed" }
+	git submodule update --recursive --remote
+	if (! $?) { throw "msbuild failed" }
 
-. (Join-Path $PSScriptRoot 'Say.ps1') 'The engine is being built'
-MsBuild '..\..\Monad(a)Engine.slnx' /t:build /p:Configuration='0-Engine' /p:Platform='x64'
+	. (Join-Path $PSScriptRoot 'Say.ps1') 'The engine is being built'
+	MsBuild '..\..\Monad(a)Engine.slnx' /t:build /p:Configuration='0-Engine' /p:Platform='x64'
+	if (! $?) { throw "msbuild failed" }
 
-. (Join-Path $PSScriptRoot 'Say.ps1') 'Assets are being built'
-MsBuild '..\..\Monad(a)Engine.slnx' /t:build /p:Configuration='1-Assets' /p:Platform='x64'
+	. (Join-Path $PSScriptRoot 'Say.ps1') 'Assets are being built'
+	MsBuild '..\..\Monad(a)Engine.slnx' /t:build /p:Configuration='1-Assets' /p:Platform='x64'
+	if (! $?) { throw "msbuild failed" }
 
-. (Join-Path $PSScriptRoot 'Say.ps1') 'Applications are being built'
-MsBuild '..\..\Monad(a)Engine.slnx' /t:build /p:Configuration='2-Release' /p:Platform='x64'
-MsBuild '..\..\Monad(a)Engine.slnx' /t:build /p:Configuration='2-Release' /p:Platform='ARM64'
+	. (Join-Path $PSScriptRoot 'Say.ps1') 'Applications are being built'
+	MsBuild '..\..\Monad(a)Engine.slnx' /t:build /p:Configuration='2-Release' /p:Platform='x64'
+	if (! $?) { throw "msbuild failed" }
+	MsBuild '..\..\Monad(a)Engine.slnx' /t:build /p:Configuration='2-Release' /p:Platform='ARM64'
+	if (! $?) { throw "msbuild failed" }
 
-. (Join-Path $PSScriptRoot 'Say.ps1') 'Packages are being built'
-MsBuild '..\..\Monad(a)Engine.slnx' /t:build /p:Configuration='3-Setup' /p:Platform='x64'
-MsBuild '..\..\Monad(a)Engine.slnx' /t:build /p:Configuration='3-Setup' /p:Platform='ARM64'
-
+	. (Join-Path $PSScriptRoot 'Say.ps1') 'Packages are being built'
+	MsBuild '..\..\Monad(a)Engine.slnx' /t:build /p:Configuration='3-Setup' /p:Platform='x64'
+	if (! $?) { throw "msbuild failed" }
+	MsBuild '..\..\Monad(a)Engine.slnx' /t:build /p:Configuration='3-Setup' /p:Platform='ARM64'
+	if (! $?) { throw "msbuild failed" }
+	MsBuild '..\..\Monad(a)Engine.slnx' /t:build /p:Configuration='4-Post-Build' /p:Platform='x64'
+	if (! $?) { throw "msbuild failed" }
+}
+catch
+{
+	. (Join-Path $PSScriptRoot 'Say.ps1') 'An error found.'
+	throw $_
+}
 . (Join-Path $PSScriptRoot 'Say.ps1') 'The build has been finished.'
 # SIG # Begin signature block
 # MIIofgYJKoZIhvcNAQcCoIIobzCCKGsCAQExDzANBglghkgBZQMEAgEFADB5Bgor
 # BgEEAYI3AgEEoGswaTA0BgorBgEEAYI3AgEeMCYCAwEAAAQQH8w7YFlLCE63JNLG
-# KX7zUQIBAAIBAAIBAAIBAAIBADAxMA0GCWCGSAFlAwQCAQUABCBl+uH+6QpYGeGK
-# vXbqHyAPi5D7Nwy9bt/0VLKZR7qhr6CCDSgwggZnMIIET6ADAgECAhBCNq9QC11q
+# KX7zUQIBAAIBAAIBAAIBAAIBADAxMA0GCWCGSAFlAwQCAQUABCCVDU/XeYNGgXHb
+# bvvrCj1uMtWLReJP/RE4O1KqxVFvOKCCDSgwggZnMIIET6ADAgECAhBCNq9QC11q
 # nib48IgRzvM0MA0GCSqGSIb3DQEBCwUAMFYxCzAJBgNVBAYTAlBMMSEwHwYDVQQK
 # ExhBc3NlY28gRGF0YSBTeXN0ZW1zIFMuQS4xJDAiBgNVBAMTG0NlcnR1bSBDb2Rl
 # IFNpZ25pbmcgMjAyMSBDQTAeFw0yNjA5MDExMzQyMzdaFw0yNzA5MDExMzQyMzZa
@@ -100,20 +117,20 @@ MsBuild '..\..\Monad(a)Engine.slnx' /t:build /p:Configuration='3-Setup' /p:Platf
 # LjEkMCIGA1UEAxMbQ2VydHVtIENvZGUgU2lnbmluZyAyMDIxIENBAhBCNq9QC11q
 # nib48IgRzvM0MA0GCWCGSAFlAwQCAQUAoHwwEAYKKwYBBAGCNwIBDDECMAAwGQYJ
 # KoZIhvcNAQkDMQwGCisGAQQBgjcCAQQwHAYKKwYBBAGCNwIBCzEOMAwGCisGAQQB
-# gjcCARUwLwYJKoZIhvcNAQkEMSIEIOsHgLXDM7h55d/XiF5TA+8w45RhldJL9UJu
-# dYoQaLTTMA0GCSqGSIb3DQEBAQUABIIBgDUEs65zIKl1bkvlNcLon5JoPeQUS9TB
-# PXg6P+fPz329+ehlXsGEq1Pq2tYbgLW5+GJhcmKCwytarhSVMcu+fOCN68yZYW+t
-# lvE8Zw5TfELzByuYhOEzXICnAC5UEoN6tIYHshM3uYv0TUEoqIO4ERwsZcF+Qmvi
-# rkU0+VjvQaoshwiATkmpMqMNWXgeImYb3aGNBAI0pSObEzwNelFcZ+Q6b9b1Ezu3
-# pdY8QmQMzxiMXAlX/LuWK+Aa9i3EQBXPEqAosvovXK8BfW0rkstPZiHsEgtb3C/j
-# SmIuN4dZquBlCFDinx/0InrRRGuYtaCG+GTgiKxU2h6YQN6b+HfBh7Bl2xk9dVjb
-# aYkEgR4GXl951hV0NkFIJT+sigd20rEIPl/oy9xAL2y/XxntvUKQBR/kROJGYaiH
-# YvRmb61BSpt4/b4sVWqLh0JIdJN1dZGyNSavBZKx08C6hMJQbuxJzfUTZ/2vMNAm
-# QZWuS0TTdoJEI7JQo1vkgiGfQ9AJPs7FvqGCGBUwghgRBgorBgEEAYI3AwMBMYIY
+# gjcCARUwLwYJKoZIhvcNAQkEMSIEIK/GMrOKYxdDoKAyBMMwHAF1C1nnF1RA2ZPW
+# LEAggQSBMA0GCSqGSIb3DQEBAQUABIIBgIDjY2OkeYeJYvOKq9pOgd6ircOenoY9
+# rSBHuJC2GOeOgJggTKY5MI3QujTNfJaevN4kCIuaKEjVCT8n9I0L1ncP0fN9ap6d
+# sAgdy7rMZbkhUcHNmHnUXsczSwk3duMW6pHDIflUSO9nNlXIvG9ldjakv6Y//y0c
+# S2w2nYKcLKAFkpLVUhAsNg5gLgDtY18CT1XI7jsdzU0FXUwFIUdpSjRrsLmcP8DT
+# H8nsnqgilMkqnYezWnn4mrwYK2IFOV1bygu3WzPMVtH+QtsxD88gNbG5byuYCby7
+# OSxPbS2V05VqCu70j8wXS94ernwtYHA68XhSs+UOfj8YwYTfOyjCyoOHvPHxmFJi
+# 54UHDp5mMujtVhE1ShLL1y2i6Ye+xAyNqliJ9sNmsqcH2T2CkiHh9WOc3nV0w8KO
+# +EQAZPu5qTyaT5zmiAJyXeSbufSpfBKWze0OpQXsGchJ1fpbuJ6Tb35l+n4XuxqC
+# MwsV9zwm6Qes8JZ96FzHIKZifJRhfIvLK6GCGBUwghgRBgorBgEEAYI3AwMBMYIY
 # ATCCF/0GCSqGSIb3DQEHAqCCF+4wghfqAgEDMQ0wCwYJYIZIAWUDBAICMIHOBgsq
 # hkiG9w0BCRABBKCBvgSBuzCBuAIBAQYLKoRoAYb2dwIFAQswMTANBglghkgBZQME
-# AgEFAAQgss/NsXFvvCVL2jo/57WiIq6lrCpr/fx0rB4dvScHqyACBwqofHk2C+oY
-# DzIwMjYxMjExMTg0OTI4WjADAgEBoFSkUjBQMQswCQYDVQQGEwJQTDEhMB8GA1UE
+# AgEFAAQgnTB1lGmpeY8dGLg/JrsVcGFuihFw8RxZnWX1UBZO0vACBwqofHnquK8Y
+# DzIwMjYxMjIwMDYwNTU2WjADAgEBoFSkUjBQMQswCQYDVQQGEwJQTDEhMB8GA1UE
 # CgwYQXNzZWNvIERhdGEgU3lzdGVtcyBTLkEuMR4wHAYDVQQDDBVDZXJ0dW0gVGlt
 # ZXN0YW1wIDIwMjagghMQMIIGgjCCBGqgAwIBAgIQKPB3wRw2vf5fdDJHcCcuAzAN
 # BgkqhkiG9w0BAQwFADBWMQswCQYDVQQGEwJQTDEhMB8GA1UEChMYQXNzZWNvIERh
@@ -220,23 +237,23 @@ MsBuild '..\..\Monad(a)Engine.slnx' /t:build /p:Configuration='3-Setup' /p:Platf
 # ggPvMIID6wIBATBqMFYxCzAJBgNVBAYTAlBMMSEwHwYDVQQKExhBc3NlY28gRGF0
 # YSBTeXN0ZW1zIFMuQS4xJDAiBgNVBAMTG0NlcnR1bSBUaW1lc3RhbXBpbmcgMjAy
 # MSBDQQIQKPB3wRw2vf5fdDJHcCcuAzANBglghkgBZQMEAgIFAKCCAVYwGgYJKoZI
-# hvcNAQkDMQ0GCyqGSIb3DQEJEAEEMBwGCSqGSIb3DQEJBTEPFw0yNjEyMTExODQ5
-# MjhaMDcGCyqGSIb3DQEJEAIvMSgwJjAkMCIEIIW+kOEK0kONfMkotq9IsJqyCBd8
-# 7PiwEmxY05EFJcQ8MD8GCSqGSIb3DQEJBDEyBDAUbbXQzqOqGeM0M9V3/X/CaR0Z
-# Ff65qmmY6I+pMdAwkeCVPlnt2+6zwAEyrlTie0EwgZ8GCyqGSIb3DQEJEAIMMYGP
+# hvcNAQkDMQ0GCyqGSIb3DQEJEAEEMBwGCSqGSIb3DQEJBTEPFw0yNjEyMjAwNjA1
+# NTZaMDcGCyqGSIb3DQEJEAIvMSgwJjAkMCIEIIW+kOEK0kONfMkotq9IsJqyCBd8
+# 7PiwEmxY05EFJcQ8MD8GCSqGSIb3DQEJBDEyBDC8Y5QuvtsOW3mZk80sDx0BZjhq
+# 4n1ZydKgs9H51BBcP8HA4pzg4siPs0PxEbs242MwgZ8GCyqGSIb3DQEJEAIMMYGP
 # MIGMMIGJMIGGBBRXFGhBDKha80JO+RZKUTYQ9NONmDBuMFqkWDBWMQswCQYDVQQG
 # EwJQTDEhMB8GA1UEChMYQXNzZWNvIERhdGEgU3lzdGVtcyBTLkEuMSQwIgYDVQQD
 # ExtDZXJ0dW0gVGltZXN0YW1waW5nIDIwMjEgQ0ECECjwd8EcNr3+X3QyR3AnLgMw
-# DQYJKoZIhvcNAQEBBQAEggIAG5Emk0Cy3KwUca0rQgw5xmdhI4Whwzg9bMQN6Moi
-# e1jaGTlc0WJ9WGHwuKWp965us/ZiKiEnUHN/xiDUq00BBzszaZgIPUYSpF1G+poc
-# W5DpGOQs2S5NhM2mqA0d/9oV59mLSpHhDoJQ/HN4qY8TXhmw9s8d8mnavTkIhTVo
-# Vl6Drw69iQltcOwBWL9jwsMif1wqTgIryR5ly0Iv81l3Gt0aB672sX9NWJsm57Al
-# DClv60e2s633V9v1sM/O8jH1RzLPO0Ecfun5FDJGgKTTfpQu9Z+5kDUde3shcUCB
-# dZa0v1+X+miOnoxb17wxpO90n0vR5QvwDd9nB9fZFjlsbZUANiilXy2EQCpd8X/s
-# ukyJP7g4yKCwfmi3xAbOtuVqbN8cVdzmvgqaufxnDP7ziAzvaaDH81/K534sRBA8
-# +wMXT2q3jcoF6XhT2WD7o4696qN0o11q1YrzMuCj35cD1OuDZc/7ZIBywCR55MDy
-# lF02rCAz68SXJuEhrky6xlnpZiDa1SVNXUIxImt+gLOiNl7opt5N4qVVcM8F7CJp
-# Fug3JJKtJtF0axEoX7V7UOQPTPWUTt+BC4X+sE7Gw9kYgy13zqAldawEXZPE/7CU
-# PGv4enJlnasSl2T3sVEObOUEg+j34/K+yLZ+pzO+obDaQrSxTYdmJhrwer5OTe/6
-# 9L8=
+# DQYJKoZIhvcNAQEBBQAEggIATvupelvhAhpsXwXvyoGFlgLvMIOENiinkzxysms9
+# A4wZqBZbOF4Ba2GAVeoO5f87hGPA6/FUb1c0zgTVUAZALsaeT9+tFZlYUucbb/rd
+# mKLif03EBsWQRs5f3pfBshAXCV58xbAcW5jfl3N2t+AYWsixIRGOWF7xUPzPHX60
+# F1mV54lClz4XBIAO8qM8dxxa5ZrNW9UChvbmSBDDOlj3fwj+pgkeXvEvFTFL/jm4
+# 6SPWNR8p+aTxM4h+A83kjl2yn20AwO1N++aLVJQin1eFxR0ZSgDuEggBTHZSirn9
+# Hyl9p4tlHNQKN7XsdlXLfCSkV8zyiH47TUQez+jGRfiND6hm1Kv6EbvHDTfsC1iT
+# t3qmh0Z7VQQhE6jUcn92RCdh2XH6JOX9s1zR/4W0+m1NBowuZYOCHiy8MC2mR7KZ
+# Ot+ik0nxqhRRZtaDEJ9TtpDMkkLRl7Obhamacp3HEkS/teMzyFCyYM8EcCmfop4D
+# ik2xb47yzxN5yor4Y0S0o3p7+WmpiySUcHsoRE7qSwJn/gzrCXwAG1r3DSobX+z5
+# m6JIYt0mo20sV3lijq4B/4bvYSvaC3GyhcUTXaWWuAUVCAxnVAhHjlEsQQSHnDwH
+# /f0+lJlqE+0Sa4c9E9CnXnQMsNyglWbiawkssFFF1F2mZIfYu3D+9SECuVuRrRDT
+# r/o=
 # SIG # End signature block
