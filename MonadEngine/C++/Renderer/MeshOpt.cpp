@@ -21,14 +21,12 @@ namespace Monad::Renderer
         {
             // 1. Deduplication
             std::vector<uint32_t> remap(sourceVertices.c_blocks);
-            size_t const new_vertex_count = meshopt_generateVertexRemap(
+            size_t const newVertexCount = meshopt_generateVertexRemap(
                 remap.data(),
                 sourceIndices.data(), sourceIndices.size(),
                 sourceVertices.c_data, sourceVertices.c_blocks, sourceVertices.c_blockSize);
 
-            OptimizedMesh<I> out{{}, sourceVertices.c_blockSize};
-            out.m_vertices.resize(new_vertex_count);
-            out.m_indices.resize(sourceIndices.size());
+            OptimizedMesh<I> out{.m_indices = Kernel::VectorNoCtor<I>(sourceIndices.size()), .m_vertices{sourceVertices.c_blockSize, newVertexCount}};
 
             meshopt_remapIndexBuffer(
                 out.m_indices.data(), sourceIndices.data(), sourceIndices.size(), remap.data());
@@ -37,19 +35,19 @@ namespace Monad::Renderer
 
             // 2. Vertex cache
             meshopt_optimizeVertexCache(
-                out.m_indices.data(), out.m_indices.data(), sourceIndices.size(), new_vertex_count);
+                out.m_indices.data(), out.m_indices.data(), sourceIndices.size(), newVertexCount);
 
             // 3. Overdraw
             if (!omitPosition3)
                 meshopt_optimizeOverdraw(
                     out.m_indices.data(), out.m_indices.data(), sourceIndices.size(),
-                    static_cast<float*>(out.m_vertices.data()), new_vertex_count, sourceVertices.c_blockSize,
+                    static_cast<float*>(out.m_vertices.data()), newVertexCount, sourceVertices.c_blockSize,
                     1.05f);
 
             // 4. Vertex fetch
             meshopt_optimizeVertexFetch(
                 out.m_vertices.data(), out.m_indices.data(), sourceIndices.size(),
-                out.m_vertices.data(), new_vertex_count, sourceVertices.c_blockSize);
+                out.m_vertices.data(), newVertexCount, sourceVertices.c_blockSize);
 
             return out;
         }

@@ -18,9 +18,6 @@ namespace Monad::Kernel
 #pragma region SpanConstBytes
     PtrIStream SpanConstBytes::GetComIStreamTemp() const
     {
-        /// <summary>
-        /// Class sugested by claude.ai
-        /// </summary>
         struct MemoryStream : IStream
         {
         private:
@@ -244,17 +241,17 @@ namespace Monad::Kernel
 
 #pragma region VectorBlock
     VectorBlock::VectorBlock(
-        size_t blockSize) noexcept : c_blockSize{blockSize}
+        size_t blockSize, size_t blocks) : VectorBytes(blockSize * blocks), m_blockSize{blockSize}
     {}
-
-    void VectorBlock::resize(size_t blocks)
-    {
-        VectorBytes::resize(blocks * c_blockSize);
-    }
 
     size_t VectorBlock::size() const noexcept
     {
-        return VectorBytes::size() / c_blockSize;
+        return VectorBytes::size() / m_blockSize;
+    }
+
+    size_t VectorBlock::GetSizeInBytes() const noexcept
+    {
+        return VectorBytes::size();
     }
 
     void* VectorBlock::data() noexcept
@@ -265,6 +262,11 @@ namespace Monad::Kernel
     void const* VectorBlock::data() const noexcept
     {
         return VectorBytes::data();
+    }
+
+    size_t VectorBlock::GetBlockSize() const noexcept
+    {
+        return m_blockSize;
     }
 #pragma endregion
 } // namespace Monad::Kernel

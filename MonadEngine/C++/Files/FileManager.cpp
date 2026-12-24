@@ -205,9 +205,7 @@ namespace Monad
 
         bool TaskFileSearcherGeneric::DecrementIfReferenced() noexcept
         {
-            if (0 == m_stateReferenceCount)
-                return true;
-            else if (0 == InterlockedDecrement64(&m_stateReferenceCount))
+            if (0 == InterlockedDecrement64(&m_stateReferenceCount))
                 if (InAnyCloseReason())
                     g_fileManagerState = FILE_MAN_STATE_EXCEPTION;
                 else
@@ -244,8 +242,7 @@ namespace Monad
                         wstring const ext = fileName.extension();
                         if (m_fileSearcher->c_interpreter.contains(ext)) [[likely]]
                         {
-                            ThreadPool::PtrTask file;
-                            file.Attach(new FileRefHolder(
+                            ThreadPool::PtrTask file(new FileRefHolder(
                                 m_fileSearcher,
                                 selectedFolder / fileName,
                                 findFileData.nFileSizeLow));
@@ -261,17 +258,13 @@ namespace Monad
                 handleLoader.Run();
             }
             if (!listOfPtrsHolders.empty())
-            {
                 m_threadPool.InsertTasks(listOfPtrsHolders | views::transform(
                                                                  [](auto const& holder) noexcept
                                                                  {
                                                                      return holder.Get();
                                                                  }));
-                for (auto& holder : listOfPtrsHolders)
-                    holder.Detach(); // Must be after insert, not before, because of RAII.
-            }
             else
-                DecrementIfReferenced();
+                OnFinishRaw();
         }
         void TaskFileSearcherGeneric::IncrementRefCount() noexcept
         {
@@ -281,10 +274,13 @@ namespace Monad
         void TaskFileSearcherGeneric::OnFinish() noexcept
         {
             if (DecrementIfReferenced())
-            {
-                OnStateChange();
-                SetCalled();
-            }
+                OnFinishRaw();
+        }
+
+        void TaskFileSearcherGeneric::OnFinishRaw() noexcept
+        {
+            OnStateChange();
+            SetCalled();
         }
 
         fs::path TaskFileSearcherGeneric::GetFontPath(std::string const& fontFace)
@@ -314,7 +310,7 @@ namespace Monad
 
         FileRefHolder::~FileRefHolder()
         {
-            m_fileSearcher->OnFinish(/*c_sequenceNo*/);
+            m_fileSearcher->OnFinish();
         }
 #pragma endregion
 
@@ -357,7 +353,7 @@ namespace Monad
 
         FileHandleCount::operator uint32_t() const
         {
-            THROW_EXC_IFFALSE(Exceptions::OutOfRange, m_count < 10001, L"Cannot count more files");
+            THROW_EXC_IFFALSE(Exceptions::OutOfRange, m_count < 32768, L"Cannot count more files");
             return m_count;
         }
 #pragma endregion

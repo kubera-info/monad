@@ -234,10 +234,10 @@ INT WINAPI wWinMain(
     }
     MSG msg{};
 
-    while (GetMessage(&msg, NULL, 0, 0))
+    while (GetMessageW(&msg, NULL, 0, 0))
     {
         TranslateMessage(&msg);
-        DispatchMessage(&msg);
+        DispatchMessageW(&msg);
     }
 
     if (ERROR_SUCCESS != successAtExit)

@@ -89,6 +89,7 @@ namespace Monad::Files
         /// Asset-loading threads operate without blocking synchronization.
         /// </summary>
         void OnFinish() noexcept;
+        void OnFinishRaw() noexcept;
         /// <summary>
         /// Defines the signature required to implement a file processing function.
         /// </summary>

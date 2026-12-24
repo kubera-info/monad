@@ -9,6 +9,7 @@
 
 // STD
 #include <array>
+#include <ranges>
 
 // Monad
 #include "Renderer/__MonadRenderer.h"
@@ -113,12 +114,6 @@ namespace Monad::App
     };
 
     /// <summary>
-    /// Index zero is reserved as a meta-color.
-    /// The first usable color index starts from this value.
-    /// </summary>
-    constexpr size_t FIRST_ENABLED = 1;
-
-    /// <summary>
     /// Generic palette container for color indices.
     /// </summary>
     template <typename I>
@@ -138,8 +133,9 @@ namespace Monad::App
         ArrayPalette& operator=(
             S const& source) noexcept
         {
-            for (size_t index = FIRST_ENABLED; index < this->size(); ++index)
-                this->operator[](index).AlterColor(
+            static_assert(this->size() == source.size());
+            for (auto [index, value] : *this | std::views::enumerate)
+                value.AlterColor(
                     source[index].m_newColor);
 
             return *this;
@@ -152,8 +148,9 @@ namespace Monad::App
         ArrayPalette& operator=(
             S&& source) noexcept
         {
-            for (size_t index = FIRST_ENABLED; index < this->size(); ++index)
-                this->operator[](index).AlterColor(
+            static_assert(this->size() == source.size());
+            for (auto [index, value] : *this | std::views::enumerate)
+                value.AlterColor(
                     source[index].m_newColor);
 
             return *this;

@@ -44,7 +44,7 @@ namespace Monad
                 MSG msg{};
                 BOOL bRet;
 
-                while ((bRet = GetMessage(&msg, pHWND, 0, 0)) != 0)
+                while ((bRet = GetMessageW(&msg, pHWND, 0, 0)) != 0)
                 {
                     if (-1 == bRet) [[unlikely]]
                         break;
@@ -52,7 +52,7 @@ namespace Monad
                     else [[likely]]
                     {
                         TranslateMessage(&msg);
-                        DispatchMessage(&msg);
+                        DispatchMessageW(&msg);
                     }
                 }
             }

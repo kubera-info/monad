@@ -6,7 +6,7 @@ MND_TITLE=Prepare files for the installers of Coloring Book
 
 include "..\..\..\..\MonadEngine\Assets\NMake\Header.mk"
 
-APPVER=6.1.0.0
+APPVER=6.1.1.0
 MICROSOFT=..\MicrosoftStore
 
 all: Init clean bundle

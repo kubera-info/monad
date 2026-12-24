@@ -128,10 +128,10 @@ INT WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, wchar_t*, int)
     //MeshCreatorWallpaper Wallpaper;
     MSG msg{};
 
-    while (GetMessage(&msg, NULL, 0, 0))
+    while (GetMessageW(&msg, NULL, 0, 0))
     {
         TranslateMessage(&msg);
-        DispatchMessage(&msg);
+        DispatchMessageW(&msg);
     }
 
     return ERROR_SUCCESS;

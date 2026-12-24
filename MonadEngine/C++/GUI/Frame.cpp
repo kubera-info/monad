@@ -219,7 +219,7 @@ namespace Monad::GUI
                 frame.m_indices,
                 {frame.m_vertices.data(),
                  sizeof MeshCreatorPipe::VERTEX_TYPE,
-                 frame.m_vertices.size()});
+                 static_cast<uint32_t> (frame.m_vertices.size())});
 
             return Repositories::g_repositoryGeneric->m_meshes.emplace(
                                                                   dialogRectName,

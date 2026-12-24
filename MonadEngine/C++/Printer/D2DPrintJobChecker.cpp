@@ -202,9 +202,9 @@ namespace Monad::Print
             {
                 // This is not the desired completion event.
                 MSG msg;
-                while (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE))
+                while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE))
                 {
-                    ::DispatchMessage(&msg);
+                    DispatchMessageW(&msg);
                 }
                 if (msg.message == WM_QUIT)
                 {

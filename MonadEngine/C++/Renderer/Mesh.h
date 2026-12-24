@@ -38,13 +38,13 @@ namespace Monad::Renderer
             inline MeshHelper(
                 I const& indices,
                 Kernel::VectorBlock const& vertices) noexcept : m_indexSize{sizeof I::value_type},
-                                                                m_vertexSize{static_cast<uint32_t>(vertices.c_blockSize)},
+                                                                m_vertexSize{static_cast<uint32_t> (vertices.GetBlockSize())},
                                                                 m_indices(
                                                                     reinterpret_cast<uint8_t const*>(indices.data()),
                                                                     indices.size() * sizeof I::value_type),
                                                                 m_vertices(
                                                                     reinterpret_cast<uint8_t const*>(vertices.data()),
-                                                                    vertices.size() * vertices.c_blockSize)
+                                                                    vertices.GetSizeInBytes())
             {
                 static_assert(
                     std::is_same_v<typename I::value_type, uint16_t> || std::is_same_v<typename I::value_type, uint32_t>,

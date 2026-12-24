@@ -110,23 +110,22 @@ namespace Monad::Kernel
         VectorBytes(SpanConstBytes const sourceBytes);
     };
 
-    struct VectorBlock : protected VectorBytes
+    struct VectorBlock final : private VectorBytes
     {
-        VectorBlock(size_t blockSize) noexcept;
-        template <typename B>
-        VectorBlock() noexcept : VectorBlock(sizeof(B))
-        {}
-        void resize(size_t blocks);
+        explicit VectorBlock(size_t blockSize, size_t blocks);
         size_t size() const noexcept;
+        size_t GetSizeInBytes() const noexcept;
         void* data() noexcept;
         void const* data() const noexcept;
+        size_t GetBlockSize() const noexcept;
 
-        size_t const c_blockSize;
+    private:
+        size_t m_blockSize;
     };
 
     struct SpanBlock
     {
         void const* c_data;
-        size_t const c_blockSize, c_blocks;
+        uint32_t const c_blockSize, c_blocks;
     };
 } // namespace Monad::Kernel

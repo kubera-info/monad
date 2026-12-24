@@ -89,7 +89,7 @@ namespace Monad::Kernel
         auto const& container =
             g_registry[static_cast<size_t>(event)];
 
-        return std::ranges::find(container, managerStub) != container.cend();
+        return container.cend() != std::ranges::find(container, managerStub);
     }
 
     void* RegisteredEventIterator(
@@ -99,9 +99,10 @@ namespace Monad::Kernel
         auto& container =
             g_registry[static_cast<size_t>(event)];
 
-        for (size_t i = 0; i < container.size(); ++i)
-            if (managerStub == container[i])
-                return &container[i];
+        auto itFind = std::ranges::find(container, managerStub);
+        if (container.cend() != itFind)
+            if (managerStub == *itFind)
+                return &(*itFind);
 
         return nullptr;
     }

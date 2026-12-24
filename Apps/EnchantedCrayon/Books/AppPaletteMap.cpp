@@ -6,6 +6,9 @@
 #include "stdafx.h"
 #include "AppPaletteMap.h"
 
+// STD
+#include <ranges>
+
 // Monad
 #include "AppSingleton.h"
 #include "Core/DXSampleHelper.h"
@@ -38,11 +41,11 @@ namespace Monad
                     ArrayColors& paletteContainer) noexcept
                 {
                     static_assert(size() == paletteContainer.size());
-                    for (size_t x = 0; x < size(); ++x)
+                    for (auto [index, sourceColor] : *this | std::views::enumerate)
                     {
-                        operator[](x) =
+                        sourceColor =
                             HDR::PowerFloat4{
-                                paletteContainer[x].GetCurrentColor()}
+                                paletteContainer[index].GetCurrentColor()}
                                 .GetHalfRGBA();
                     }
                 }
@@ -132,17 +135,14 @@ namespace Monad
         // Resets all palette colors to default values
         void PaletteMap::ResetColors()
         {
-            for (size_t index = FIRST_ENABLED;
-                 index < m_paletteContainer.size();
-                 ++index)
-                m_paletteContainer[index].ResetColor();
+
+            for (auto [index, value] : m_paletteContainer | std::views::enumerate)
+                value.ResetColor();
         }
         void PaletteMap::FlushColors()
         {
-            for (size_t index = FIRST_ENABLED;
-                 index < m_paletteContainer.size();
-                 ++index)
-                m_paletteContainer[index].FlushColor();
+            for (auto [index, value] : m_paletteContainer | std::views::enumerate)
+                value.FlushColor();
         }
     } // namespace App
 } // namespace Monad

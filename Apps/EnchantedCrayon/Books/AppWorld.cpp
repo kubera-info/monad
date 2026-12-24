@@ -209,11 +209,8 @@ namespace Monad
 
         void CombineWorld::CombineFullRequirements::FlushColors()
         {
-            for (size_t colorID = FIRST_ENABLED; colorID < ROWS_PALETTE_COUNT; ++colorID)
-            {
-                m_paletteMap.FlushColors();
-                m_paletteMap1.FlushColors();
-            }
+            m_paletteMap.FlushColors();
+            m_paletteMap1.FlushColors();
         }
 
         /// <summary>

@@ -8,6 +8,7 @@
 
 // STD
 #include <ranges>
+#include <stdexcept>
 
 // Monad
 #include "__MonadFont.h"
@@ -74,16 +75,28 @@ namespace Monad::Fonts
                 advance * scale.x};
         }
 
-#define XML_FONT_READER static_cast<XMLReaderFont*>(manager)->m_parsedFontInfo
-
         struct XMLReaderFont final : private Files::XMLManager
         {
             StyleInFont const GetStyleInFont()
             {
-                assert(m_rootOfDoc.m_nestedElements.size());
-                auto const& inf =
-                    m_rootOfDoc.m_nestedElements[m_rootOfDoc.m_nestedElements.size() - 1].m_nestedElements[0];
-                return {inf.GetBoolAttr(ITALIC_ATTR), inf.GetBoolAttr(BOLD_ATTR)};
+                StyleInFont styleInFont;
+
+                for (auto const& fontElement : m_rootOfDoc.m_nestedElements)
+                {
+                    if (fontElement.GetElementName() != L"fnt")
+                        continue;
+
+                    for (auto const& element : fontElement.m_nestedElements)
+                    {
+                        if (element.GetElementName() == L"inf")
+                        {
+                            styleInFont.m_boldFound |= element.GetBoolAttr(BOLD_ATTR);
+                            styleInFont.m_italicFound |= element.GetBoolAttr(ITALIC_ATTR);
+                        }
+                    }
+                }
+
+                return styleInFont;
             }
 
             XMLReaderFont(
@@ -96,6 +109,7 @@ namespace Monad::Fonts
                                                    [](XMLElement const& tag, XMLManager* manager)
                                                    {
                                                        assert(manager);
+                                                       auto& fontReader = static_cast<XMLReaderFont*>(manager)->m_parsedFontInfo;
                                                        XMFLOAT2 fontStyleOffset{.0f, .0f};
                                                        FONT_STYLES style = FONT_STYLES::NORMAL;
                                                        XMFLOAT2 scale{1.0f, 1.0f};
@@ -103,11 +117,18 @@ namespace Monad::Fonts
                                                        for (auto const& descendant : tag.m_nestedElements)
                                                            if (descendant.GetElementName() == L"cmn")
                                                            {
+                                                               auto const scaleW = descendant.GetFloatAttr(SCALEW);
                                                                auto const scaleH = descendant.GetFloatAttr(SCALEH);
+                                                               auto const lineHeight = descendant.GetFloatAttr(LINE_HEIGHT);
+                                                               if (scaleW <= 0.0f || scaleH <= 0.0f)
+                                                                   throw invalid_argument("Invalid font texture dimensions");
+                                                               if (lineHeight <= 0.0f)
+                                                                   throw invalid_argument("Invalid font line height");
+
                                                                scale = {
-                                                                   (XML_FONT_READER.m_styleInFont.m_boldFound ? CENTER : 1.0f) / descendant.GetFloatAttr(SCALEW),
-                                                                   (XML_FONT_READER.m_styleInFont.m_italicFound ? CENTER : 1.0f) / scaleH};
-                                                               XML_FONT_READER.SetFontScale(CENTER * descendant.GetFloatAttr(LINE_HEIGHT) / scaleH);
+                                                                   (fontReader.m_styleInFont.m_boldFound ? CENTER : 1.0f) / scaleW,
+                                                                   (fontReader.m_styleInFont.m_italicFound ? CENTER : 1.0f) / scaleH};
+                                                               fontReader.SetFontScale(CENTER * lineHeight / scaleH);
                                                            }
                                                            else if (descendant.GetElementName() == L"inf")
                                                            {
@@ -126,7 +147,7 @@ namespace Monad::Fonts
                                                            }
                                                            else if (descendant.GetElementName() == L"cs")
                                                            {
-                                                               XML_FONT_READER.m_metaChars[style].insert_range(
+                                                               fontReader.m_metaChars[style].insert_range(
                                                                    descendant.m_nestedElements |
                                                                    views::transform(
                                                                        [&](XMLManager::XMLElement const& charElement)
@@ -149,11 +170,11 @@ namespace Monad::Fonts
                                                                Font::Char::MapKernings* charKernings(nullptr);
                                                                for (auto const& kernings : descendant.m_nestedElements)
                                                                {
-                                                                   auto const current_id = kernings.GetCharAttr(FIRST);
-                                                                   assert(CHAR_NUL != current_id);
-                                                                   if (previousID != current_id)
-                                                                       charKernings = &XML_FONT_READER(
-                                                                                           (previousID = current_id), style)
+                                                                   auto const currentID = kernings.GetCharAttr(FIRST);
+                                                                   assert(CHAR_NUL != currentID);
+                                                                   if (previousID != currentID)
+                                                                       charKernings = &fontReader(
+                                                                                           (previousID = currentID), style)
                                                                                            .m_kernings;
                                                                    charKernings->emplace(
                                                                        kernings.GetCharAttr(SECOND),
