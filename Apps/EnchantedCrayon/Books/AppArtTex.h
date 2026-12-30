@@ -28,8 +28,16 @@ namespace Monad::App
         /// The data is not decompressed until Run() is executed.
         /// </summary>
         /// <param name="file">DDS file stored as an archived byte buffer</param>
-        TaskAndMemoryLookup(
+        explicit TaskAndMemoryLookup(
             Files::VectorBytesArchive&& file) noexcept;
+
+        /// <summary>
+        /// Constructs the task using a compressed DDS archive.
+        /// The data is not decompressed until Run() is executed.
+        /// </summary>
+        /// <param name="file">DDS file stored as an archived byte buffer</param>
+        explicit TaskAndMemoryLookup(
+            Kernel::VectorBytes && file) noexcept;
 
         /// <summary>
         /// Returns the palette index for a given normalized texture coordinate.

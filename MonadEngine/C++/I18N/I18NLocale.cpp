@@ -8,6 +8,7 @@
 
 // STD
 #include <ranges>
+#include <type_traits>
 
 using namespace std;
 
@@ -25,11 +26,12 @@ namespace Monad::I18N
 
         wstring GetDefaultLocaleName()
         {
-            wchar_t localeName[LOCALE_NAME_MAX_LENGTH];
+            using LocaleName = wchar_t [LOCALE_NAME_MAX_LENGTH];
+            LocaleName localeName;
             return GetCPPLocale(GetUserDefaultLocaleName(
-                                    localeName,
+                                    std::decay_t<LocaleName>(localeName),
                                     LOCALE_NAME_MAX_LENGTH)
-                                    ? localeName
+                                    ? std::decay_t<LocaleName>(localeName)
                                     : DEFAULT_LANGUAGE);
         }
 

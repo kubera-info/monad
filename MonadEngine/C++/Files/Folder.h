@@ -65,9 +65,8 @@ namespace Monad::Files
     /// (use GET_DOCUMENT_FOLDER instead)
     /// </summary>
     std::filesystem::path GetFolderAppDocumentsSettings(
-        std::filesystem::path const& profileName,
         std::filesystem::path const& folderVersion);
-#define GET_FOLDER_DOCUMENT Files::GetFolderAppDocumentsSettings(Globals::g_userFolder, APP_VER)
+#define GET_FOLDER_DOCUMENT Files::GetFolderAppDocumentsSettings(APP_VER)
 
     /// <summary>
     /// Canonical path to the main module (executable).

@@ -11,4 +11,5 @@
 namespace Monad::Renderer2D
 {
     using PtrWICBitmap = Microsoft::WRL::ComPtr<IWICBitmap>;
+    using PtrWICBitmapLock = Microsoft::WRL::ComPtr<IWICBitmapLock>;
 }

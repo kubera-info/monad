@@ -18,9 +18,17 @@ namespace Monad::App
         RUN_BOOT,
         STOP_BOOT,
 
+        LOAD_BOOT_CUSTOM_AUDIO,
+        RUN_BOOT_CUSTOM_AUDIO,
+        STOP_BOOT_CUSTOM_AUDIO,
+
         LOAD_BOOT_DX,
         RUN_BOOT_DX,
         STOP_BOOT_DX,
+
+        LOAD_CUSTOM_SKETCHES,
+        RUN_CUSTOM_SKETCHES,
+        STOP_CUSTOM_SKETCHES,
 
         LOAD_ALL,
         RUN_ALL,

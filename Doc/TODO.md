@@ -19,7 +19,6 @@ _16.01.2025_ [STANDBY] OnPageOpen OnPageClose
 _16.01.2025_ [STANDBY] OnStartBuffer
 
 [MED] Przed wydaniem: Zaktualizować NuGet-y
-[HIGH] signtool.exe sign /n "Open Source Developer Wlodzimierz O. Kubera" /tr http://time.certum.pl /td SHA256 /fd SHA256 Book.exe
 
 [STANDBY] rejestrowac monadowe rozszerzenia plikow w kontenerze
 
@@ -28,3 +27,11 @@ _16.01.2025_ [STANDBY] OnStartBuffer
 [STANDBY] NEW_LOOKUP inline static float4 NewLookup(float2 pTex), template nie makro
 
 [MED] #	if defined(NO_SHADOW) || defined(SINGLE_SHADOW)
+
+[HIGH] Aspect Ratio
+
+[HIGH] Do skryptu-wrapper na signtool.exe sign /n "Open Source Developer Wlodzimierz O. Kubera" /tr http://time.certum.pl /td SHA256 /fd SHA256 Book.exe
+
+[HIGH] Max. kontrolowanych zasobów Cbuffer i Texture
+
+[HIGH] Bryk

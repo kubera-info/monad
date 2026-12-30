@@ -25,7 +25,8 @@ namespace Monad::Globals
         g_whoAmI,
         g_adapterDesc,
         g_userFolder,
-        g_userProfile;
+        g_userProfile,
+        g_appVer;
     std::string g_sha256Salt;
     EXCEPTION_PRESENTATION
     g_exceptionReportingMethod = EXCEPTION_PRESENTATION::REPORT_EXE;

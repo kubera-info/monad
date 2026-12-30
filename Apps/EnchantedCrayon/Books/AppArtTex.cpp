@@ -11,6 +11,8 @@
 
 // Monad
 #include "Pages/Page.h"
+#include "Renderer/Tex.h"
+
 using namespace std;
 
 namespace Monad
@@ -22,69 +24,6 @@ namespace Monad
     {
         using namespace Pages;
 
-        namespace
-        {
-#pragma region DDS
-            /// <summary>
-            /// A DDS file's specific struct
-            /// </summary>
-            struct DDS_PIXELFORMAT
-            {
-                uint32_t size;
-                uint32_t flags;
-                uint32_t fourCC;
-                uint32_t RGBBitCount;
-                uint32_t RBitMask;
-                uint32_t GBitMask;
-                uint32_t BBitMask;
-                uint32_t ABitMask;
-            };
-
-            /// <summary>
-            /// A DDS file's specific struct
-            /// </summary>
-            struct DDS_HEADER
-            {
-                uint32_t size;
-                uint32_t flags;
-                uint32_t height;
-                uint32_t width;
-                uint32_t pitchOrLinearSize;
-                uint32_t depth; // only if DDS_HEADER_FLAGS_VOLUME is set in flags
-                uint32_t mipMapCount;
-                uint32_t reserved1[11];
-                DDS_PIXELFORMAT ddspf;
-                uint32_t caps;
-                uint32_t caps2;
-                uint32_t caps3;
-                uint32_t caps4;
-                uint32_t reserved2;
-            };
-
-            /// <summary>
-            /// A DDS file's specific struct in DX10 and newer
-            /// </summary>
-            struct DDS_HEADER_DXT10
-            {
-                DXGI_FORMAT dxgiFormat;
-                uint32_t resourceDimension;
-                uint32_t miscFlag; // see D3D11_RESOURCE_MISC_FLAG
-                uint32_t arraySize;
-                uint32_t miscFlags2;
-            };
-
-            /// <summary>
-            /// A full DDS header
-            /// </summary>
-            struct DDS
-            {
-                DWORD dwMagic;
-                DDS_HEADER header;
-                DDS_HEADER_DXT10 header10;
-            };
-#pragma endregion
-        } // namespace
-
 #pragma region TaskAndMemoryLookup
         TaskAndMemoryLookup::TaskAndMemoryLookup(
             VectorBytesArchive&& file) noexcept : ITask{false},
@@ -93,10 +32,20 @@ namespace Monad
             assert(!c_archiveBuffer.empty());
         }
 
+        TaskAndMemoryLookup::TaskAndMemoryLookup(
+            Kernel::VectorBytes&& file) noexcept : ITask{false},
+                                                   m_bufferCPU{move(file)}
+        {
+            assert(!m_bufferCPU.empty());
+        }
+
         void TaskAndMemoryLookup::Run()
         {
-            ScopeCounter const refCounter;
-            c_archiveBuffer.Decompress(m_bufferCPU);
+            if (!c_archiveBuffer.empty())
+            {
+                ScopeCounter const refCounter;
+                c_archiveBuffer.Decompress(m_bufferCPU);
+            }
         }
 
         size_t TaskAndMemoryLookup::GetColorIndex(
@@ -109,22 +58,21 @@ namespace Monad
             /// <summary>
             /// Normalization for shader
             /// </summary>
-            constexpr uint32_t shiftRight = 6u;
             return mdspan(
-                       reinterpret_cast<uint16_t const*>(&m_bufferCPU[sizeof DDS]),
+                       reinterpret_cast<uint16_t const*>(&m_bufferCPU[sizeof Renderer::Textures::DDS]),
                        GetHeight(),
                        GetWidth())[yInd, xInd] >>
-                   shiftRight;
+                   SHIFT;
         }
 
         uint32_t TaskAndMemoryLookup::GetWidth() const noexcept
         {
-            return reinterpret_cast<DDS const* const>(m_bufferCPU.data())->header.width;
+            return reinterpret_cast<Renderer::Textures::DDS const* const>(m_bufferCPU.data())->header.width;
         }
 
         uint32_t TaskAndMemoryLookup::GetHeight() const noexcept
         {
-            return reinterpret_cast<DDS const* const>(m_bufferCPU.data())->header.height;
+            return reinterpret_cast<Renderer::Textures::DDS const* const>(m_bufferCPU.data())->header.height;
         }
 
         VectorBytes const& TaskAndMemoryLookup::GetCPUBuffer() const noexcept
@@ -135,7 +83,8 @@ namespace Monad
 
         void TaskAndMemoryLookup::ClearAndShrink() noexcept
         {
-            m_bufferCPU.ClearAndShrink();
+            if (!c_archiveBuffer.empty())
+                m_bufferCPU.ClearAndShrink();
         }
 #pragma endregion
     } // namespace App

@@ -20,7 +20,7 @@ namespace Monad::App
     /// <summary>
     /// Maximum number of colors available in a single coloring palette.
     /// </summary>
-    constexpr size_t ROWS_PALETTE_COUNT = 1024;
+    constexpr size_t ROWS_PALETTE_COUNT = 16384u, SHIFT = 2u;
 
     /// <summary>
     /// Represents a static color holder.

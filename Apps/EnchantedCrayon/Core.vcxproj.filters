@@ -70,12 +70,6 @@
     <Filter Include="Monad%28a%29 Incudes\Repository\Doc">
       <UniqueIdentifier>{2fe08888-8fe9-4be0-ac5f-3f20e1936fdf}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Monad%28a%29 Incudes\Fonts">
-      <UniqueIdentifier>{7791f92f-6e77-4e0c-b51d-3478d98f2399}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Monad%28a%29 Incudes\Fonts\Doc">
-      <UniqueIdentifier>{750af178-08c5-4de9-9d83-5fcd7d1f0606}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Monad%28a%29 Incudes\Files">
       <UniqueIdentifier>{44ccaf0a-0d21-4fac-b7ed-5471ccfb646c}</UniqueIdentifier>
     </Filter>
@@ -147,6 +141,12 @@
     </Filter>
     <Filter Include="pch">
       <UniqueIdentifier>{cbae8259-1563-473b-893c-acfed7c83374}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Monad%28a%29 Incudes\GUI\Fonts">
+      <UniqueIdentifier>{7791f92f-6e77-4e0c-b51d-3478d98f2399}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Monad%28a%29 Incudes\GUI\Fonts\Doc">
+      <UniqueIdentifier>{750af178-08c5-4de9-9d83-5fcd7d1f0606}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -337,22 +337,22 @@
       <Filter>Monad%28a%29 Incudes\Repository</Filter>
     </ClInclude>
     <ClInclude Include="..\..\MonadEngine\C++\Fonts\__MonadFont.h">
-      <Filter>Monad%28a%29 Incudes\Fonts</Filter>
+      <Filter>Monad%28a%29 Incudes\GUI\Fonts</Filter>
     </ClInclude>
     <ClInclude Include="..\..\MonadEngine\C++\Fonts\EmojiBuilder.h">
-      <Filter>Monad%28a%29 Incudes\Fonts</Filter>
+      <Filter>Monad%28a%29 Incudes\GUI\Fonts</Filter>
     </ClInclude>
     <ClInclude Include="..\..\MonadEngine\C++\Fonts\EmojiManager.h">
-      <Filter>Monad%28a%29 Incudes\Fonts</Filter>
+      <Filter>Monad%28a%29 Incudes\GUI\Fonts</Filter>
     </ClInclude>
     <ClInclude Include="..\..\MonadEngine\C++\Fonts\FontBuilder.h">
-      <Filter>Monad%28a%29 Incudes\Fonts</Filter>
+      <Filter>Monad%28a%29 Incudes\GUI\Fonts</Filter>
     </ClInclude>
     <ClInclude Include="..\..\MonadEngine\C++\Fonts\FontLoader.h">
-      <Filter>Monad%28a%29 Incudes\Fonts</Filter>
+      <Filter>Monad%28a%29 Incudes\GUI\Fonts</Filter>
     </ClInclude>
     <ClInclude Include="..\..\MonadEngine\C++\Fonts\FontManager.h">
-      <Filter>Monad%28a%29 Incudes\Fonts</Filter>
+      <Filter>Monad%28a%29 Incudes\GUI\Fonts</Filter>
     </ClInclude>
     <ClInclude Include="..\..\MonadEngine\C++\Files\__MonadFile.h">
       <Filter>Monad%28a%29 Incudes\Files</Filter>
@@ -553,7 +553,7 @@
       <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="..\..\MonadEngine\C++\Fonts\FontMeta.h">
-      <Filter>Monad%28a%29 Incudes\Fonts</Filter>
+      <Filter>Monad%28a%29 Incudes\GUI\Fonts</Filter>
     </ClInclude>
     <ClInclude Include="..\..\MonadEngine\C++\Pages\__MonadPage.h">
       <Filter>Monad%28a%29 Incudes\Pages</Filter>
@@ -596,6 +596,9 @@
     </ClInclude>
     <ClInclude Include="..\..\MonadEngine\C++\Exceptions\Trace.h">
       <Filter>Monad%28a%29 Incudes\Exceptions</Filter>
+    </ClInclude>
+    <ClInclude Include="Books\AppArtBuilder.h">
+      <Filter>Books</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -756,19 +759,19 @@
       <Filter>Monad%28a%29 Incudes\Repository</Filter>
     </ClCompile>
     <ClCompile Include="..\..\MonadEngine\C++\Fonts\EmojiBuilder.cpp">
-      <Filter>Monad%28a%29 Incudes\Fonts</Filter>
+      <Filter>Monad%28a%29 Incudes\GUI\Fonts</Filter>
     </ClCompile>
     <ClCompile Include="..\..\MonadEngine\C++\Fonts\EmojiManager.cpp">
-      <Filter>Monad%28a%29 Incudes\Fonts</Filter>
+      <Filter>Monad%28a%29 Incudes\GUI\Fonts</Filter>
     </ClCompile>
     <ClCompile Include="..\..\MonadEngine\C++\Fonts\FontBuilder.cpp">
-      <Filter>Monad%28a%29 Incudes\Fonts</Filter>
+      <Filter>Monad%28a%29 Incudes\GUI\Fonts</Filter>
     </ClCompile>
     <ClCompile Include="..\..\MonadEngine\C++\Fonts\FontLoader.cpp">
-      <Filter>Monad%28a%29 Incudes\Fonts</Filter>
+      <Filter>Monad%28a%29 Incudes\GUI\Fonts</Filter>
     </ClCompile>
     <ClCompile Include="..\..\MonadEngine\C++\Fonts\FontManager.cpp">
-      <Filter>Monad%28a%29 Incudes\Fonts</Filter>
+      <Filter>Monad%28a%29 Incudes\GUI\Fonts</Filter>
     </ClCompile>
     <ClCompile Include="..\..\MonadEngine\C++\Files\__MonadFile.cpp">
       <Filter>Monad%28a%29 Incudes\Files</Filter>
@@ -948,7 +951,7 @@
       <Filter>Core</Filter>
     </ClCompile>
     <ClCompile Include="..\..\MonadEngine\C++\Fonts\FontMeta.cpp">
-      <Filter>Monad%28a%29 Incudes\Fonts</Filter>
+      <Filter>Monad%28a%29 Incudes\GUI\Fonts</Filter>
     </ClCompile>
     <ClCompile Include="..\..\MonadEngine\C++\Pages\__MonadPage.cpp">
       <Filter>Monad%28a%29 Incudes\Pages</Filter>
@@ -966,7 +969,7 @@
       <Filter>Monad%28a%29 Incudes\Safety</Filter>
     </ClCompile>
     <ClCompile Include="..\..\MonadEngine\C++\Fonts\__MonadFont.cpp">
-      <Filter>Monad%28a%29 Incudes\Fonts</Filter>
+      <Filter>Monad%28a%29 Incudes\GUI\Fonts</Filter>
     </ClCompile>
     <ClCompile Include="..\..\MonadEngine\C++\I18N\I18NLocale.cpp">
       <Filter>Monad%28a%29 Incudes\I18N</Filter>
@@ -998,6 +1001,9 @@
     <ClCompile Include="..\..\MonadEngine\C++\Threads\__MonadThread.cpp">
       <Filter>Monad%28a%29 Incudes\Threads</Filter>
     </ClCompile>
+    <ClCompile Include="Books\AppArtBuilder.cpp">
+      <Filter>Books</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="Main.rc">
@@ -1024,7 +1030,7 @@
       <Filter>Monad%28a%29 Incudes\Exceptions\Doc</Filter>
     </None>
     <None Include="..\..\MonadEngine\C++\Fonts\README.md">
-      <Filter>Monad%28a%29 Incudes\Fonts\Doc</Filter>
+      <Filter>Monad%28a%29 Incudes\GUI\Fonts\Doc</Filter>
     </None>
     <None Include="..\..\MonadEngine\C++\GUI\README.md">
       <Filter>Monad%28a%29 Incudes\GUI\Doc</Filter>

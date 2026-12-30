@@ -33,6 +33,8 @@ try
 
             header.dwWidth = (uint)source.Width;
             header.dwHeight = (uint)source.Height;
+            if (header.dwWidth > 16384 || header.dwHeight > 16384)
+                throw new Exception("Incorrect Texture resolution");
 
             DdsWriter.WriteHeaders(writer, header);
 
@@ -67,7 +69,9 @@ try
                         writer.Write((UInt16)val);
                     else
                     {
-                        UInt16 Cnt = (UInt16)(colorDictionary.Count << 6);
+                        if (colorDictionary.Count == 16384)
+                            throw new Exception("Max. color indices: 16384");
+                        UInt16 Cnt = (UInt16)(colorDictionary.Count << 2);
                         colorDictionary.Add(tmpColor, Cnt);
                         writer.Write(Cnt);
                     }

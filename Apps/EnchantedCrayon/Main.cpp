@@ -63,12 +63,6 @@ __declspec(dllexport) INT WINAPI MiniMain()
         {0.8125f, 0.8125f, 0.8125f, 1.0f},
         {0.05f, 0.05f, 0.00125f, 1.0f}};
 
-    // Supported texture extensions
-    Files::g_texturesExts = {
-        Files::EXT_ART,
-        Files::EXT_FONT,
-        Files::EXT_TEX};
-
     // Start the application framework
     return Kernel::MonadWinMain<
         App::PersistentSingleton,

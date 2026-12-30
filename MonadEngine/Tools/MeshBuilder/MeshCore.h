@@ -52,9 +52,9 @@ struct MeshBuilder
     void GetTriangle(int pTriangle, VertexType const& a, VertexType const& b, VertexType const& c) const
     {
         int Index = pTriangle * 3;
-        a = m_Vertices[m_Indices[Index++]];
-        b = m_Vertices[m_Indices[Index++]];
-        c = m_Vertices[m_Indices[Index]];
+        a = m_vertices[m_Indices[Index++]];
+        b = m_vertices[m_Indices[Index++]];
+        c = m_vertices[m_Indices[Index]];
     }
 
     void RemoveTriangle(int pTriangle)
@@ -164,7 +164,7 @@ struct MeshBuilder
         ValidateAndLockSourceMesh(pSourceMesh, &pVertices, &pIndices, dwNumFaces, dwNumVertices, dwMeshEnum);
 
         m_Indices.reserve(dwNumFaces * 3);
-        m_Vertices.reserve(dwNumVertices);
+        m_vertices.reserve(dwNumVertices);
         if (dwMeshEnum & D3DXMESH_32BIT)
             for (DWORD mInd = 0; mInd < dwNumFaces * 3; mInd++)
                 m_Indices.push_back(pIndices[mInd]);
@@ -175,7 +175,7 @@ struct MeshBuilder
                 m_Indices.push_back(pIndices2[mInd]);
         }
         for (DWORD mVert = 0; mVert < dwNumVertices; mVert++)
-            m_Vertices.push_back(pVertices[mVert]);
+            m_vertices.push_back(pVertices[mVert]);
 
         if (FAILED(pSourceMesh->UnlockVertexBuffer()))
             throw std::exception("UnlockVertexBuffer");
@@ -190,7 +190,7 @@ struct MeshBuilder
 
         if (FAILED(D3DXCreateMesh(
                 FacesCount(),
-                (DWORD)m_Vertices.size(),
+                (DWORD)m_vertices.size(),
                 D3DXMESH_32BIT | D3DXMESH_IB_MANAGED | D3DXMESH_VB_MANAGED,
                 V::Decl,
                 pD3DDevice.Get(),
@@ -200,7 +200,7 @@ struct MeshBuilder
             throw std::exception("LockVertexBuffer(NULL, &m_Vertices)");
         if (FAILED(m_pMesh->LockIndexBuffer(NULL, &faces)))
             throw std::exception("LockIndexBuffer(NULL, &m_Faces)");
-        memcpy(vertices, &m_Vertices[0], sizeof(V) * m_Vertices.size());
+        memcpy(vertices, &m_vertices[0], sizeof(V) * m_vertices.size());
         memcpy(faces, &m_Indices[0], sizeof(DWORD) * m_Indices.size());
         if (FAILED(m_pMesh->UnlockIndexBuffer()))
             throw std::exception("UnlockIndexBuffer");
@@ -368,13 +368,13 @@ struct MeshBuilder
 
     void GetMinMax(XMVECTOR& maximum, XMVECTOR& minimum, XMVECTOR& delta)
     {
-        maximum = XMLoadFloat3(&m_Vertices[0].m_position);
+        maximum = XMLoadFloat3(&m_vertices[0].m_position);
         minimum = maximum;
         XMVECTOR Source;
 
-        for (size_t iVert = 0; m_Vertices.size() > iVert; iVert++)
+        for (size_t iVert = 0; m_vertices.size() > iVert; iVert++)
         {
-            Source = XMLoadFloat3(&m_Vertices[iVert].m_position);
+            Source = XMLoadFloat3(&m_vertices[iVert].m_position);
             for (int ArrID = 0; ArrID < 3; ArrID++)
             {
                 ((float*)&maximum)[ArrID] = max(((float*)&maximum)[ArrID], ((float*)&Source)[ArrID]);
@@ -396,23 +396,23 @@ struct MeshBuilder
         // Scale
         float maxDelta = max(max(XMVectorGetX(delta), XMVectorGetY(delta)), XMVectorGetZ(delta));
 
-        for (size_t iVert = 0; m_Vertices.size() > iVert; iVert++)
+        for (auto vertex : m_vertices)
         {
-            XMVECTOR tmp = XMLoadFloat3(&m_Vertices[iVert].m_position);
+            XMVECTOR tmp = XMLoadFloat3(&vertex.m_position);
             tmp = XMVectorScale(tmp, 2 / maxDelta);
-            XMStoreFloat3(&m_Vertices[iVert].m_position, tmp);
+            XMStoreFloat3(&vertex.m_position, tmp);
         }
 
         // Center
         GetMinMax(vMax, vMin, delta);
 
-        for (size_t iVert = 0; m_Vertices.size() > iVert; iVert++)
+        for (auto vertex : m_vertices)
         {
-            XMVECTOR tmp = XMLoadFloat3(&m_Vertices[iVert].m_position);
-            XMVECTOR tmpDelta = XMVectorScale(delta, 0.5f);
-            XMVECTOR tmpSum = XMVectorAdd(vMin, tmpDelta);
+            XMVECTOR tmp = XMLoadFloat3(&vertex.m_position),
+                     tmpDelta = XMVectorScale(delta, 0.5f),
+                     tmpSum = XMVectorAdd(vMin, tmpDelta);
             tmp = XMVectorSubtract(tmp, tmpSum);
-            XMStoreFloat3(&m_Vertices[iVert].m_position, tmp);
+            XMStoreFloat3(&vertex.m_position, tmp);
         }
     }
 
@@ -446,7 +446,7 @@ struct MeshBuilder
 
             float const& mMaxDelta;
         } iterate(MaxDelta);
-        for (auto& vert : m_Vertices)
+        for (auto& vert : m_vertices)
             iterate.PosDelta(vert);
         /*for( CVer iVert = 0; mVertices.GetSize() > iVert; iVert ++ )
 		{
@@ -470,8 +470,8 @@ struct MeshBuilder
             }
             XMVECTOR &mDelta, &mvMin;
         } mDelta(Delta, vMin);
-        for (size_t i = 0; i < m_Vertices.size(); ++i)
-            mDelta(m_Vertices[i].m_position);
+        for (auto& vertex : m_vertices)
+            mDelta(vertex);
 
         struct CPosition4
         {
@@ -485,11 +485,11 @@ struct MeshBuilder
             }
             XMVECTOR& mDelta;
         } mFinish(Delta);
-        for (auto& vert : m_Vertices)
+        for (auto& vert : m_vertices)
             mFinish.PosAbs(vert);
 
-        for (size_t i = 0; i < m_Vertices.size(); ++i)
-            mFinish(m_Vertices[i]);
+        for (auto& vertex : m_vertices)
+            mFinish(vertex);
     }
     LPD3DXMESH GetMesh() const
     {
@@ -499,7 +499,7 @@ struct MeshBuilder
     // Variable members
     typedef std::vector<VertexType> CVerticesArray;
     typedef std::vector<DWORD> CInidicesArray;
-    CVerticesArray m_Vertices;
+    CVerticesArray m_vertices;
     CInidicesArray m_Indices;
 
 protected:
@@ -522,8 +522,8 @@ protected:
 
         if (mVerticeMap.end() == mVerticeMap.find(vertex))
         {
-            m_Vertices.push_back(vertex);
-            index = (DWORD)m_Vertices.size() - 1;
+            m_vertices.push_back(vertex);
+            index = (DWORD)m_vertices.size() - 1;
             mVerticeMap[vertex] = index;
         }
         else

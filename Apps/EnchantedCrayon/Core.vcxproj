@@ -777,6 +777,7 @@
     <ClInclude Include="Books\AppToolbox.h" />
     <ClInclude Include="Books\AppWorld.h" />
     <ClInclude Include="Books\AppXMLProfile.h" />
+    <ClInclude Include="Books\AppArtBuilder.h" />
     <ClInclude Include="Books\D3D12Framework.h" />
     <ClInclude Include="Books\Win32Application.h" />
     <ClInclude Include="Books\__App.h" />
@@ -922,6 +923,7 @@
     <ClCompile Include="..\..\MonadEngine\C++\Wnd\WindowSat.cpp" />
     <ClCompile Include="..\..\MonadEngine\C++\System\Exit.cpp" />
     <ClCompile Include="..\..\MonadEngine\C++\System\Parameter.cpp" />
+    <ClCompile Include="Books\AppArtBuilder.cpp" />
     <ClCompile Include="Books\AppArtPane.cpp" />
     <ClCompile Include="Books\AppArtTex.cpp" />
     <ClCompile Include="Books\AppColorIndex.cpp" />

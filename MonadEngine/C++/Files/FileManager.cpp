@@ -23,13 +23,14 @@ namespace Monad
     using namespace Exceptions;
     using namespace Files;
     using namespace Kernel;
-    using namespace System;
     using namespace Safety;
+    using namespace System;
     using namespace Threads;
     using namespace Tools;
 
     namespace Files
     {
+        Tools::SingleCall g_onceToLoadMP3, g_onceToLoadPNG;
         namespace
         {
             Path FONT_PATH{DummyFolderParameter{}, "Font"};

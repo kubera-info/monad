@@ -9,6 +9,66 @@
 
 namespace Monad::Renderer::Textures
 {
+#pragma region DDS
+    /// <summary>
+    /// A DDS file's specific struct
+    /// </summary>
+    struct DDS_PIXELFORMAT
+    {
+        uint32_t size;
+        uint32_t flags;
+        uint32_t fourCC;
+        uint32_t RGBBitCount;
+        uint32_t RBitMask;
+        uint32_t GBitMask;
+        uint32_t BBitMask;
+        uint32_t ABitMask;
+    };
+
+    /// <summary>
+    /// A DDS file's specific struct
+    /// </summary>
+    struct DDS_HEADER
+    {
+        uint32_t size;
+        uint32_t flags;
+        uint32_t height;
+        uint32_t width;
+        uint32_t pitchOrLinearSize;
+        uint32_t depth; // only if DDS_HEADER_FLAGS_VOLUME is set in flags
+        uint32_t mipMapCount;
+        uint32_t reserved1[11];
+        DDS_PIXELFORMAT ddspf;
+        uint32_t caps;
+        uint32_t caps2;
+        uint32_t caps3;
+        uint32_t caps4;
+        uint32_t reserved2;
+    };
+
+    /// <summary>
+    /// A DDS file's specific struct in DX10 and newer
+    /// </summary>
+    struct DDS_HEADER_DXT10
+    {
+        DXGI_FORMAT dxgiFormat;
+        uint32_t resourceDimension;
+        uint32_t miscFlag; // see D3D11_RESOURCE_MISC_FLAG
+        uint32_t arraySize;
+        uint32_t miscFlags2;
+    };
+
+    /// <summary>
+    /// A full DDS header
+    /// </summary>
+    struct DDS
+    {
+        DWORD dwMagic;
+        DDS_HEADER header;
+        DDS_HEADER_DXT10 header10;
+    };
+#pragma endregion
+
     /// <summary>
     /// A class for a texture implementation
     /// </summary>

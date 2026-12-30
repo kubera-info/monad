@@ -11,6 +11,7 @@
 
 // Monad
 #include "AppConstantBuffers.h"
+#include "Exceptions/Exceptions.h"
 #include "Files/__MonadFile.h"
 #include "Files/Temporary.h"
 #include "AppSingleton.h"
@@ -22,6 +23,7 @@ using namespace std;
 
 namespace Monad
 {
+    using namespace Exceptions;
     using namespace Kernel;
     using namespace Print;
     using namespace Renderer;
@@ -33,15 +35,17 @@ namespace Monad
         {}
 
         void ShaderSketch::OnComputePerSystemFrame(
-            DirectX::XMFLOAT4X4 const& modelSpaceMatrix)
+            [[maybe_unused]] DirectX::XMFLOAT4X4 const& modelSpaceMatrix)
         {
-            ShaderSketchGeneric::OnComputePerSystemFrame(modelSpaceMatrix);
-
             if (PRINT_STATUSES::START == m_printOnce)
             {
-                auto const& art = g_repository->m_currentArtProfile.m_currentArt;
+                auto const itArt = g_repository->m_currentArtProfile.m_currentArt;
+                THROW_EXC_ONEND(g_repository->m_memArts, itArt, L"3D Print Init");
 
-                this->GetCurrentConfig().m_textures[Renderer::Registers::INPUT_RESOURCE::T0] = g_repository->GetArtTexture(art);
+                g_repository->GetArtTexture(itArt)
+                    .SetMe(
+                        GetCurrentConfig().m_config,
+                        Renderer::Registers::INPUT_RESOURCE::T2);
                 g_repository->m_shaderResources
                     .GetMember(
                         NAME_PALETTE)
@@ -49,22 +53,19 @@ namespace Monad
                         GetCurrentConfig().m_config,
                         T3_PALETTE);
 
-                ShaderSketchGeneric::OnComputePerWorldFrame(modelSpaceMatrix);
-
                 g_singleton->m_d3dSingleton->m_screenshotRT.CreateRenderTarget(
 #if defined _DEBUG
                     L"Screenshot",
 #endif
                     {static_cast<int32_t>(m_renderTargetID),
                      {DXGI_FORMAT_R8G8B8A8_UNORM_SRGB, Renderer::FLOAT_4_ONES, D3D12_RTV_DIMENSION_TEXTURE2D},
-                     m_texID},
-                    art->second.GetWidth(),
-                    art->second.GetHeight());
-                if (!m_texID)
-                    m_texID = make_optional(
+                     m_textureID},
+                    itArt->second.GetWidth(),
+                    itArt->second.GetHeight());
+                if (!m_textureID)
+                    m_textureID = make_optional(
                         g_singleton->m_d3dSingleton->m_screenshotRT.GetRtTexture().GetOnHeapID());
                 g_singleton->m_d3dSingleton->m_screenshotRT.SetMe();
-
                 m_printOnce = PRINT_STATUSES::PRINT_ONCE;
             }
         }

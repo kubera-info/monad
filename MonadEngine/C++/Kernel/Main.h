@@ -31,6 +31,7 @@ namespace Monad::Kernel
         HINSTANCE hInstance) noexcept
     {
         g_hInstance = hInstance;
+        Globals::g_appVer = APP_VER;
         std::set_terminate(Exceptions::ReportAndTerminate);
         /* Enable heap corruption termination */
         HeapSetInformation(nullptr, HeapEnableTerminationOnCorruption, nullptr, 0);

@@ -42,16 +42,21 @@
     <NMakePreprocessorDefinitions>_DEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
     <NMakeBuildCommandLine>nmake all &amp; PwSh "$(SolutionDir)MonadEngine\bin\End.ps1" 2 "$(ProjectName)" Book &amp; PwSh "$(SolutionDir)\MonadEngine\bin\Say.ps1" "The ZIP package for steam done"</NMakeBuildCommandLine>
     <NMakeCleanCommandLine>nmake /NOLOGO clean</NMakeCleanCommandLine>
+    <OutDir>$(Platform)\$(Configuration)\</OutDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <NMakePreprocessorDefinitions>NDEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
     <NMakeBuildCommandLine>nmake all &amp; PwSh "$(SolutionDir)MonadEngine\bin\End.ps1"  2 "$(ProjectName)" Book &amp; PwSh "$(SolutionDir)\MonadEngine\bin\Say.ps1" "Noarch finieshed"</NMakeBuildCommandLine>
     <NMakeCleanCommandLine>nmake /NOLOGO clean</NMakeCleanCommandLine>
+    <OutDir>$(Platform)\$(Configuration)\</OutDir>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
+    <BuildLog>
+      <Path>$(IntDir)$(MSBuildProjectName).log</Path>
+    </BuildLog>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <Manifest>

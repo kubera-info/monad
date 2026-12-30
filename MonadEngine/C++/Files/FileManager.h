@@ -18,6 +18,8 @@
 
 namespace Monad::Files
 {
+    extern Tools::SingleCall g_onceToLoadMP3, g_onceToLoadPNG;
+        
     /// <summary>
     /// File extensions used by the engine.
     /// These represent encrypted or packed texture formats.
@@ -277,8 +279,10 @@ namespace Monad::Files
 
     auto const LOADER_MP3 = [](TaskFileHolderGeneric& file)
     {
+        if (file.c_path.extension() == ".mp3")
+            g_onceToLoadMP3.test_and_set();
         Audio::g_persistentAudio->CreateStream(
-            Cue(file.GetFilename()),
+            Cue('$' + file.GetFilename()),
             file.GetComIStreamOnCopy().Get());
     };
 

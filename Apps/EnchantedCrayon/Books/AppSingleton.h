@@ -21,6 +21,7 @@
 #include "Wnd/WindowSat.h"
 #include "Renderer/Matrices.h"
 #include "Renderer2D/2D.h"
+#include "System/ResourceLoader.h"
 
 namespace Monad::App
 {
@@ -40,6 +41,7 @@ namespace Monad::App
             Threads::ThreadPool::ITask* const task);
         void InsertTaskSearcher2(
             size_t const newState);
+        void InsertTaskProfile();
 
         void OnCreateDevice();
         void CreateFull();
@@ -55,6 +57,7 @@ namespace Monad::App
         CombineCursorCrayon& GetArrowCursor() noexcept;
 
     private:
+        System::TaskSaverProfileIco m_taskSaverProfileIco;
         Kernel::Me<PersistentSingleton> const c_me;
         Input::StickyKeys m_stickyKeysDissabler;
         KeyboardHookNoWinKey m_noWinKey;

@@ -21,6 +21,9 @@
       <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
       <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
     </Filter>
+    <Filter Include="Monad%28a%29 Incudes\Globals">
+      <UniqueIdentifier>{6f808b93-c46a-4e7e-be2d-3844aa6704f0}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="framework.h">
@@ -53,6 +56,9 @@
     <ClInclude Include="..\..\..\MonadEngine\C++\Renderer\HardwareAdapter.h">
       <Filter>Monad%28a%29 Incudes\Renderer</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\..\MonadEngine\C++\Globals\__MonadGlobals.h">
+      <Filter>Monad%28a%29 Incudes\Globals</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\..\MonadEngine\C++\System\Library.cpp">
@@ -75,6 +81,9 @@
     </ClCompile>
     <ClCompile Include="stdafx.cpp">
       <Filter>Books</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\MonadEngine\C++\Globals\__MonadGlobals.cpp">
+      <Filter>Monad%28a%29 Incudes\Globals</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

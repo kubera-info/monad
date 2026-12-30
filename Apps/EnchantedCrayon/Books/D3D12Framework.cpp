@@ -197,28 +197,35 @@ void D3D12Core::OnUpdate()
     if (m_previousTime + 1 < Monad::Time::g_fTime)
     {
         m_previousTime = Monad::Time::g_fTime;
-        if (Monad::Wnd::MonitorConf const testRect;
-            memcmp(
-                &testRect,
-                &Monad::App::g_singleton->m_monitorConf,
-                sizeof(Monad::Wnd::MonitorConf)) != 0)
+
+        if (Monad::System::IsOSWine())
         {
-            THROW_EXC_IFPROTON(L"Rectangle");
-            Monad::App::g_singleton->EnqueueResetDevice();
+            if (Monad::Wnd::MonitorConf const testRect;
+                memcmp(
+                    &testRect,
+                    &Monad::App::g_singleton->m_monitorConf,
+                    sizeof(Monad::Wnd::MonitorConf)) != 0)
+            {
+                THROW_EXC_IFPROTON(L"Rectangle");
+                Monad::App::g_singleton->EnqueueResetDevice();
+            }
+            Monad::App::g_singleton->EnqueueReorganize();
         }
-        Monad::App::g_singleton->EnqueueReorganize();
     }
 
     switch (g_fileManagerState)
     {
-    [[unlikely]]
     case STOP_BOOT: {
-        g_singleton->InsertTaskSearcher2(LOAD_BOOT_DX);
+        g_singleton->InsertTaskSearcher2(LOAD_BOOT_CUSTOM_AUDIO);
 
         if (static SingleCall initializedAudioOnce; !initializedAudioOnce.test_and_set())
             Monad::Audio::g_persistentAudio->SetMuted();
         break;
     }
+    [[unlikely]]
+    case STOP_BOOT_CUSTOM_AUDIO:
+        g_singleton->InsertTaskSearcher2(LOAD_BOOT_DX);
+        break;
     [[unlikely]]
     case STOP_BOOT_DX: {
         uint32_t shadowWidth, shadowHeight;
@@ -266,10 +273,13 @@ void D3D12Core::OnUpdate()
         SetMyCursor();
         g_singleton->m_d3dSingleton->Initialize();
 
-        g_singleton->InsertTaskSearcher2(LOAD_ALL);
         ResetCurrentPage();
+        g_singleton->InsertTaskSearcher2(LOAD_CUSTOM_SKETCHES);
         break;
     }
+    case STOP_CUSTOM_SKETCHES:
+        g_singleton->InsertTaskSearcher2(LOAD_ALL);
+        break;
     case STOP_ALL: {
         if (!g_profileOnce.test_and_set() && PathFileExists(g_singleton->c_profilePath.c_str()) != FALSE)
         {
@@ -386,7 +396,7 @@ void D3D12Core::PopulateCommandLists()
 
     // Populate m_sceneCommandList to render scene to intermediate render target.
 #pragma region Shadow
-    if (STOP_BOOT_DX < g_fileManagerState)
+    if (STOP_BOOT_DX < g_fileManagerState && FILE_MAN_STATE_SYSTEM > g_fileManagerState || FILE_MAN_STATE_READY == g_fileManagerState)
     {
         DequeuePage();
         {

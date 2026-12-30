@@ -48,6 +48,6 @@ namespace Monad::App
         /// <summary>
         /// Optional GPU texture handle assigned during rendering.
         /// </summary>
-        Renderer::OptionalUInt m_texID;
+        Renderer::OptionalUInt m_textureID;
     };
 } // namespace Monad::App

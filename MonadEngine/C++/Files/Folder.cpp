@@ -15,6 +15,7 @@
 
 // Monad
 #include "__MonadFile.h"
+#include "Globals/__MonadGlobals.h"
 
 using namespace std;
 namespace fs = std::filesystem;
@@ -87,12 +88,11 @@ namespace Monad::Files
     }
 
     fs::path GetFolderAppDocumentsSettings(
-        fs::path const& profileName,
         fs::path const& folderVersion)
     {
-        if (!profileName.empty())
+        if (!Globals::g_userFolder.empty())
         {
-            fs::path profileFolder = GetFolderAppDocumentsSettingsGeneric(profileName) / folderVersion;
+            fs::path profileFolder = GetFolderAppDocumentsSettingsGeneric(Globals::g_userFolder) / folderVersion;
             fs::create_directories(profileFolder);
             return profileFolder;
         }

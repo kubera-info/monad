@@ -106,8 +106,6 @@ $(MND_DEST_DIR)\Stream\bach-menuet-electro.monad$$stm: $(MND_WAV_DIR)\bach-menue
 	$(MND_ENCRYPT)
 $(MND_DEST_DIR)\Stream\bach-menuet.monad$$stm: $(MND_WAV_DIR)\bach-menuet.mp3
 	$(MND_ENCRYPT)
-$(MND_DEST_DIR)\Boot\morning.monad$$stm: $(MND_WAV_DIR)\morning.mp3
-	$(MND_ENCRYPT)
 $(MND_DEST_DIR)\Stream\rameau-menuet-electro.monad$$stm: $(MND_WAV_DIR)\rameau-menuet-electro.mp3
 	$(MND_ENCRYPT)
 $(MND_DEST_DIR)\Stream\rameau-menuet-electro_2.monad$$stm: $(MND_WAV_DIR)\rameau-menuet-electro_2.mp3
@@ -129,7 +127,7 @@ $(MND_DEST_DIR)\Stream\stol-ko_zvezd.monad$$stm: $(MND_WAV_DIR)\stol-ko_zvezd.mp
 $(MND_DEST_DIR)\Stream\yoga.monad$$stm: $(MND_WAV_DIR)\yoga.mp3
 	$(MND_ENCRYPT)
 
-streams: $(MND_DEST_DIR)\Boot\morning.monad$$stm $(MND_DEST_DIR)\Stream\bach-menuet-dreamdancer.monad$$stm $(MND_DEST_DIR)\Stream\bach-menuet-electro.monad$$stm $(MND_DEST_DIR)\Stream\bach-menuet.monad$$stm $(MND_DEST_DIR)\Stream\rameau-menuet-electro.monad$$stm $(MND_DEST_DIR)\Stream\rameau-menuet-electro_2.monad$$stm $(MND_DEST_DIR)\Stream\rameau-menuet.monad$$stm $(MND_DEST_DIR)\Stream\raskraska.monad$$stm $(MND_DEST_DIR)\Stream\schumann.monad$$stm $(MND_DEST_DIR)\Stream\tchaikovsky-electric.monad$$stm $(MND_DEST_DIR)\Stream\tchaikovsky.monad$$stm $(MND_DEST_DIR)\Stream\tchaikovsky_2.monad$$stm $(MND_DEST_DIR)\Stream\stol-ko_zvezd.monad$$stm $(MND_DEST_DIR)\Stream\yoga.monad$$stm
+streams: $(MND_DEST_DIR)\Stream\bach-menuet-dreamdancer.monad$$stm $(MND_DEST_DIR)\Stream\bach-menuet-electro.monad$$stm $(MND_DEST_DIR)\Stream\bach-menuet.monad$$stm $(MND_DEST_DIR)\Stream\rameau-menuet-electro.monad$$stm $(MND_DEST_DIR)\Stream\rameau-menuet-electro_2.monad$$stm $(MND_DEST_DIR)\Stream\rameau-menuet.monad$$stm $(MND_DEST_DIR)\Stream\raskraska.monad$$stm $(MND_DEST_DIR)\Stream\schumann.monad$$stm $(MND_DEST_DIR)\Stream\tchaikovsky-electric.monad$$stm $(MND_DEST_DIR)\Stream\tchaikovsky.monad$$stm $(MND_DEST_DIR)\Stream\tchaikovsky_2.monad$$stm $(MND_DEST_DIR)\Stream\stol-ko_zvezd.monad$$stm $(MND_DEST_DIR)\Stream\yoga.monad$$stm
 
 $(MND_DEST_DIR)\Stream\clear1.monad$$snd: $(MND_JIN_DIR)\clear1.pcm
 	$(MND_ENCRYPT)

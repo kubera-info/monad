@@ -59,12 +59,16 @@ namespace Monad
                                                      m_audioManager{g_applied.m_audio, {Audio::STREAM, Audio::JINGLE, Audio::DESCRIBE}},
                                                      m_threadPool{
                                                          THREAD_NAME_GLOBAL_POOL,
+#if defined _DEBUG
+                                                         1},
+#else
                                                          GetOptimalMapSize({{16U, 8U},
                                                                             {12U, 6U},
                                                                             {8U, 5U},
                                                                             {6U, 4U}},
                                                                            thread::hardware_concurrency(),
                                                                            2U)},
+#endif
                                                      m_satellitesManager{m_2D}
         {
             m_cursorControl.SetNewCurrentCursor(CURSOR_WAIT);
@@ -91,7 +95,7 @@ namespace Monad
             m_cursorControl.SetNewCurrentCursor(CURSOR_WAIT);
             m_d3dSingleton.reset();
 
-            g_fileManagerState = STOP_BOOT;
+            g_fileManagerState = STOP_BOOT_CUSTOM_AUDIO;
             Pages::g_processingPages = false;
         }
 
@@ -107,6 +111,11 @@ namespace Monad
             g_fileManagerState = newState;
             InsertTask(
                 &m_fileSearcher);
+        }
+
+        void PersistentSingleton::InsertTaskProfile()
+        {
+            InsertTask(&m_taskSaverProfileIco);
         }
 
         void PersistentSingleton::ArrangeSatellites()
@@ -269,7 +278,7 @@ namespace Monad
                         profile.m_locale = locale;
                         g_defaultLocaleManager.SetLocaleName(
                             profile.m_locale);
-                        g_singleton->InsertTask(&System::g_SetProfileFolder);
+                        g_singleton->InsertTaskProfile();
                     }
                 }
             } readProfile(m_before);
@@ -319,7 +328,7 @@ namespace Monad
                     g_applied.m_locale);
                 Win32ApplicationGeneric::SetTitle();
                 g_singleton->m_satellitesManager.SetTitle();
-                g_singleton->InsertTask(&System::g_SetProfileFolder);
+                g_singleton->InsertTaskProfile();
             }
             if (Pages::g_langChanged && !Pages::g_aAChanged)
             {

@@ -8,6 +8,7 @@
 
 // Monad
 #include "__App.h"
+#include "AppArtBuilder.h"
 #include "AppSingleton.h"
 #include "Globals/__MonadGlobals.h"
 #include "AppXMLProfile.h"
@@ -34,6 +35,15 @@ namespace Monad::App
 
     namespace
     {
+        auto const LOADER_ART = [](TaskFileHolderGeneric& file)
+        {
+            if (file.c_path.extension() == ".png")
+                g_onceToLoadPNG.test_and_set();
+            g_repository->m_memArts.Insert(
+                file.GetFilename(),
+                move(file.m_archiveBuffer));
+        };
+
         // Removes a file or directory without throwing exceptions
         void Remove(fs::path const& path) noexcept
         {
@@ -45,7 +55,7 @@ namespace Monad::App
         void RemoveModernPack(fs::path const& path)
         {
             auto const profileDir = GetFolderAppDocumentsSettings(
-                Globals::g_userFolder, path);
+                path);
             Remove(profileDir / "profile.monad-db");
             Remove(profileDir / "profile.monad-dbf");
             Remove(profileDir / "profile.monad$dbf");
@@ -58,7 +68,6 @@ namespace Monad::App
         /// Base asset directories used by the application.
         /// </summary>
         Files::Path const
-            FOLDER_BOOT{DummyFolderParameter{}, "Boot"},
             FOLDER_BOOT2{DummyFolderParameter{}, "Boot2"},
             FOLDER_EMOJI{DummyFolderParameter{}, "Emoji"},
             FOLDER_STREAM{DummyFolderParameter{}, "Stream"},
@@ -68,7 +77,6 @@ namespace Monad::App
             FOLDER_BOOT2_WALLPAPER{
                 FOLDER_BOOT2 /
                 VectorRandom<string>{"0", "1", "2"}.GetRandomString()};
-
         /// <summary>
         /// Runtime-dependent asset directories
         /// (quality level, language, etc.).
@@ -89,6 +97,7 @@ namespace Monad::App
     TaskFileSearcher::TaskFileSearcher() : TaskFileSearcherGeneric{
                                                {{L".monad$snd"s, LOADER_PCM},
                                                 {L".monad$stm"s, LOADER_MP3},
+                                                {L".mp3"s, LOADER_MP3},
                                                 {L".monad$msh"s, LOADER_MESH},
                                                 {L".monad$dbf"s, [](TaskFileHolderGeneric& file)
                                                  {
@@ -96,13 +105,8 @@ namespace Monad::App
                                                  }},
                                                 {L".monad$fnt"s, LOADER_FONT},
                                                 {L".monad$tex"s, LOADER_TEX},
-                                                {EXT_ART, [](TaskFileHolderGeneric& file)
-                                                 {
-                                                     assert(file.HasArchive());
-                                                     g_repository->m_memArts.Insert(
-                                                         file.GetFilename(),
-                                                         move(file.m_archiveBuffer));
-                                                 }},
+                                                {EXT_ART, LOADER_ART},
+                                                {EXT_PNG, LOADER_PNG},
                                                 {L".monad$vsi"s, LOADER_VS_IL},
                                                 {L".monad$pxs"s, LOADER_PS},
                                                 {L".monad$lob"s, LOADER_DUMMY}},
@@ -121,6 +125,7 @@ namespace Monad::App
             RemoveModernPack(L"4.8.3");
             RemoveModernPack(L"5.0.0");
             RemoveModernPack(L"6.0.2");
+            RemoveModernPack(L"6.0.6");
         }
 
         g_profilePath = GET_FOLDER_DOCUMENT / PROFILE_FILENAME;
@@ -143,8 +148,17 @@ namespace Monad::App
         case FILE_MAN_STATE_LOAD_BOOT: {
             g_fileManagerState = RUN_BOOT;
             searchPaths.emplace_back(
-                FOLDER_BOOT / WILDCARD);
+                GetFolderAppDocumentsSettings(L"Streams") / "*.mp3");
             break;
+        }
+        case LOAD_BOOT_CUSTOM_AUDIO: {
+            if (!g_onceToLoadMP3.test())
+            {
+                g_fileManagerState = RUN_BOOT_CUSTOM_AUDIO;
+                searchPaths.emplace_back(
+                    FOLDER_STREAM / "*.monad$stm");
+                break;
+            }
         }
         case LOAD_BOOT_DX: {
             g_fileManagerState = RUN_BOOT_DX;
@@ -154,6 +168,13 @@ namespace Monad::App
                                                             GetFontPath(Fonts::FONT_CENTURY_GOTHIC)});
             break;
         }
+        case LOAD_CUSTOM_SKETCHES:
+            if (!g_onceToLoadPNG.test())
+            {
+                g_fileManagerState = RUN_CUSTOM_SKETCHES;
+                searchPaths.emplace_back(GetFolderAppDocumentsSettings(L"Sketches") / L"*.png");
+                break;
+            }
         case LOAD_ALL: {
             g_fileManagerState = RUN_ALL;
             searchPaths.assign_range<InitializerListPaths>({FOLDER_LOGO / WILDCARD,
@@ -164,8 +185,9 @@ namespace Monad::App
             if (static SingleCall bOnceToLoad; !bOnceToLoad.test_and_set())
             {
                 searchPaths.append_range<InitializerListPaths>({m_folderStreamI18N / WILDCARD,
-                                                                FOLDER_STREAM / WILDCARD,
-                                                                FOLDER_ART / WILDCARD});
+                                                                FOLDER_STREAM / L"*.monad$snd"});
+                if (!g_onceToLoadPNG.test())
+                    searchPaths.append_range<InitializerListPaths>({FOLDER_ART / WILDCARD});
             }
             else if (Pages::g_langChanged2)
             {
@@ -202,8 +224,15 @@ namespace Monad::App
         case RUN_BOOT:
             g_fileManagerState = STOP_BOOT;
             break;
+        case RUN_BOOT_CUSTOM_AUDIO:
+            g_fileManagerState = STOP_BOOT_CUSTOM_AUDIO;
+            Audio::g_persistentAudio->SetMuted();
+            break;
         case RUN_BOOT_DX:
             g_fileManagerState = STOP_BOOT_DX;
+            break;
+        case RUN_CUSTOM_SKETCHES:
+            g_fileManagerState = STOP_CUSTOM_SKETCHES;
             break;
         case RUN_ALL:
             g_fileManagerState = STOP_ALL;
@@ -218,6 +247,20 @@ namespace Monad::App
 
     uint32_t TaskFileSearcher::SetShaderResourceViewsCount()
     {
-        return TaskFileSearcherGeneric::SetShaderResourceViewsCount();
+        // Supported texture extensions
+        g_texturesExts = {
+            Files::EXT_PNG};
+        auto const customArts = FileHandleCount{
+            {Files::GetFolderAppDocumentsSettings(L"Sketches")}};
+        if (0 < customArts)
+            g_texturesExts = {
+                Files::EXT_FONT,
+                Files::EXT_TEX};
+        else
+            g_texturesExts = {
+                Files::EXT_ART,
+                Files::EXT_FONT,
+                Files::EXT_TEX};
+        return TaskFileSearcherGeneric::SetShaderResourceViewsCount() + customArts;
     }
 } // namespace Monad::App

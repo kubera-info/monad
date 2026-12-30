@@ -30,7 +30,8 @@ namespace Monad::Globals
         g_whoAmI,
         g_adapterDesc,
         g_userFolder,
-        g_userProfile;
+        g_userProfile,
+        g_appVer;
     extern std::string g_sha256Salt;
     /// <summary>
     /// Specifies how exceptions are processed: via MessageBox, reporting system, or console output.
